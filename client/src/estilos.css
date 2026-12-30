@@ -2,8 +2,11 @@
   --rojo: #b91c1c;
   --rojo-oscuro: #7f1d1d;
   --texto: #1f2937;
+  --secundario: #4b5563;
   --fondo: #f9fafb;
   --borde: #e5e7eb;
+  --azul: #1d4ed8;
+  --alto-cabecera: 3.5rem;
   font-family:
     system-ui,
     -apple-system,
@@ -22,19 +25,76 @@ body {
   margin: 0;
 }
 
+a {
+  color: var(--azul);
+}
+
+h1 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.secundario {
+  color: var(--secundario);
+}
+
+/* Cabecera */
 .cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  min-height: var(--alto-cabecera);
+  padding: 0.5rem 1rem;
   background: #fff;
   border-bottom: 1px solid var(--borde);
 }
 
-.cabecera h1 {
-  margin: 0;
-  font-size: 1.125rem;
+.marca {
+  color: var(--texto);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.navegacion {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: auto;
+}
+
+.navegacion a {
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  color: var(--secundario);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navegacion a.active {
+  background: #f3f4f6;
+  color: var(--texto);
 }
 
 .boton-emergencia {
@@ -43,6 +103,7 @@ body {
   background: var(--rojo);
   color: #fff;
   font-weight: 700;
+  text-align: center;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -51,15 +112,425 @@ body {
   background: var(--rojo-oscuro);
 }
 
-.contenido {
-  max-width: 60rem;
+.boton-emergencia-grande {
+  display: block;
+  padding: 1rem;
+  font-size: 1.25rem;
+}
+
+/* Avisos */
+.aviso {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--rojo);
+  background: #fef2f2;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.aviso-vencido {
+  margin: 0.75rem 0;
+  border-color: #b45309;
+  background: #fffbeb;
+}
+
+.aviso-ubicacion {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.4rem;
+  background: #eff6ff;
+  font-size: 0.875rem;
+}
+
+.vacio {
+  margin: 0;
+  padding: 1rem;
+  color: var(--secundario);
+  text-align: center;
+}
+
+.conteo {
+  margin: 0;
+  color: var(--secundario);
+  font-size: 0.85rem;
+}
+
+/* Botones */
+.boton,
+.opcion {
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.boton-principal {
+  border-color: #15803d;
+  background: #15803d;
+  color: #fff;
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--azul);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Pantalla principal */
+.inicio {
+  display: grid;
+  grid-template-columns: minmax(20rem, 26rem) 1fr;
+  height: calc(100dvh - var(--alto-cabecera));
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--borde);
+  background: #fff;
+}
+
+.zona-mapa {
+  min-height: 0;
+}
+
+.mapa {
+  width: 100%;
+  height: 100%;
+}
+
+/* Filtros */
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.buscador {
+  width: 100%;
+}
+
+.buscador input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.grupo-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.opcion {
+  --color-opcion: #1f2937;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #9ca3af;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--texto);
+  font-size: 0.875rem;
+}
+
+.opcion[aria-pressed='true'] {
+  border-color: var(--color-opcion);
+  background: var(--color-opcion);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Lista y tarjetas */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+.tarjeta:hover {
+  border-color: #9ca3af;
+}
+
+.tarjeta-seleccionada {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 2px var(--azul);
+}
+
+.tarjeta-tipo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--secundario);
+  font-size: 0.8rem;
+}
+
+.punto-tipo {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+
+.tarjeta-distancia {
+  margin-left: auto;
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.tarjeta-nombre {
+  margin: 0.2rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.tarjeta-acciones {
+  display: flex;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tarjeta-emergencia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  cursor: default;
+}
+
+.tarjeta-emergencia .tarjeta-cuerpo {
+  flex: 1 1 14rem;
+}
+
+.tarjeta-botones {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Estado */
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.estado-etiqueta {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.3rem;
+  font-weight: 700;
+}
+
+.estado-abierto,
+.estado-24_horas {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.estado-cerrado {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.estado-verificar_horario {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.estado-sin_datos {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.estado-detalle {
+  color: var(--secundario);
+}
+
+/* Marcadores del mapa */
+.marcador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.marcador-seleccionado {
+  border-width: 3px;
+  box-shadow:
+    0 0 0 3px var(--azul),
+    0 1px 4px rgb(0 0 0 / 45%);
+  font-size: 1rem;
+}
+
+/* Ficha y emergencia */
+.ficha,
+.emergencia {
+  max-width: 44rem;
   margin: 0 auto;
   padding: 1rem;
 }
 
-.aviso {
-  padding: 0.6rem 0.8rem;
-  border-left: 4px solid var(--rojo);
-  background: #fef2f2;
+.emergencia {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.emergencia h1,
+.emergencia h2 {
+  margin: 0 0 0.5rem;
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 0.75rem;
   font-weight: 600;
+}
+
+.ficha-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.ficha-enlaces {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.ficha-datos {
+  margin: 1.25rem 0 0;
+}
+
+.ficha-datos dt {
+  margin-top: 1rem;
+  color: var(--secundario);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ficha-datos dd {
+  margin: 0.25rem 0 0;
+}
+
+.ficha-datos p {
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #e0e7ff;
+  font-size: 0.875rem;
+}
+
+.horario {
+  border-collapse: collapse;
+}
+
+.horario th,
+.horario td {
+  padding: 0.2rem 1rem 0.2rem 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.horario-hoy th,
+.horario-hoy td {
+  font-weight: 700;
+}
+
+/* Móvil: el mapa arriba y la lista debajo */
+@media (max-width: 48rem) {
+  .cabecera {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .marca {
+    margin-right: auto;
+  }
+
+  .navegacion {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+
+  .navegacion a {
+    flex: 1;
+    text-align: center;
+  }
+
+  .inicio {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .zona-mapa {
+    order: -1;
+    height: 42dvh;
+  }
+
+  .panel {
+    overflow: visible;
+    border-right: 0;
+  }
+
+  .opcion {
+    padding: 0.5rem 0.8rem;
+  }
 }

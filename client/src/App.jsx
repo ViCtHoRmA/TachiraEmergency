@@ -1,24 +1,41 @@
-import { TELEFONO_EMERGENCIA } from '@tachira/shared';
+import { useMemo } from 'react';
+import { Link, Route, Routes } from 'react-router-dom';
+import { Cabecera } from './components/Cabecera.jsx';
+import { ContextoApp } from './contexto.js';
+import { useAhora } from './hooks/useAhora.js';
+import { useDirectorio } from './hooks/useDirectorio.js';
+import { useUbicacion } from './hooks/useUbicacion.js';
+import { Emergencia } from './pages/Emergencia.jsx';
+import { Ficha } from './pages/Ficha.jsx';
+import { Inicio } from './pages/Inicio.jsx';
 
-/** Pantalla inicial provisional: se reemplaza por el mapa y la lista en la fase 3. */
-export function App() {
+function NoEncontrada() {
   return (
-    <div className="app">
-      <header className="cabecera">
-        <h1>Táchira Emergencia</h1>
-        <a className="boton-emergencia" href={`tel:${TELEFONO_EMERGENCIA}`}>
-          Llamar al {TELEFONO_EMERGENCIA}
-        </a>
-      </header>
-      <main className="contenido">
-        <p className="aviso" role="note">
-          Esta app no reemplaza la atención de emergencia.
-        </p>
-        <p>
-          Directorio de servicios de salud y auxilio de San Cristóbal, Táchira. El mapa y la
-          búsqueda estarán disponibles pronto.
-        </p>
-      </main>
-    </div>
+    <main className="ficha">
+      <h1>Página no encontrada</h1>
+      <Link to="/">Ir al directorio</Link>
+    </main>
+  );
+}
+
+/** Raíz de la app: carga el directorio una vez y lo comparte con todas las pantallas. */
+export function App() {
+  const directorio = useDirectorio();
+  const ubicacion = useUbicacion();
+  const ahora = useAhora();
+  const valor = useMemo(() => ({ directorio, ubicacion, ahora }), [directorio, ubicacion, ahora]);
+
+  return (
+    <ContextoApp.Provider value={valor}>
+      <div className="app">
+        <Cabecera />
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/establecimientos/:id" element={<Ficha />} />
+          <Route path="/emergencia" element={<Emergencia />} />
+          <Route path="*" element={<NoEncontrada />} />
+        </Routes>
+      </div>
+    </ContextoApp.Provider>
   );
 }
