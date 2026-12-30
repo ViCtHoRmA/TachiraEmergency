@@ -67,7 +67,8 @@ export async function insertar(est, db = obtenerPool()) {
  * Inserta o actualiza un establecimiento importado de OSM, identificado por `osm_id`.
  * Solo actualiza los registros cuya fuente sigue siendo `osm`: los datos verificados en
  * campo, por la institución o por la comunidad nunca se pisan. Tampoco reactiva los
- * registros dados de baja.
+ * registros dados de baja ni retrocede a una edición de OSM más antigua que la guardada
+ * (los servidores de respaldo de Overpass pueden ir atrasados).
  *
  * @param {object} est establecimiento normalizado (ver `normalizarElemento`)
  * @param {{ query: Function }} [db]
@@ -92,6 +93,8 @@ export async function upsertDesdeOsm(est, db = obtenerPool()) {
        fecha_verificacion = EXCLUDED.fecha_verificacion,
        actualizado_en = now()
      WHERE establecimientos.fuente = 'osm'
+       AND (establecimientos.fecha_verificacion IS NULL
+            OR EXCLUDED.fecha_verificacion >= establecimientos.fecha_verificacion)
      RETURNING (xmax = 0) AS insertado`,
     [
       est.nombre,

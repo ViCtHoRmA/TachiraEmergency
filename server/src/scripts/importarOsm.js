@@ -10,7 +10,7 @@ try {
   console.log(
     `Elementos recibidos: ${r.recibidos}. Válidos: ${r.validos}. ` +
       `Insertados: ${r.insertados}. Actualizados: ${r.actualizados}. ` +
-      `Omitidos (ya verificados por otra fuente): ${r.omitidos}.`,
+      `Omitidos (verificados por otra fuente o con una edición más reciente): ${r.omitidos}.`,
   );
 } catch (error) {
   console.error(`No se pudo completar la importación: ${error.message}`);

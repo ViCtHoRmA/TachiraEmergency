@@ -70,6 +70,11 @@ describe('repositorio de establecimientos', () => {
     let { rows } = await consultar('SELECT nombre, fuente FROM establecimientos');
     expect(rows).toEqual([{ nombre: 'Farmacia renombrada', fuente: 'osm' }]);
 
+    const antigua = osm({ nombre: 'Edición antigua', fechaVerificacion: new Date('2026-01-01Z') });
+    expect(await upsertDesdeOsm(antigua)).toBe('omitido');
+    ({ rows } = await consultar('SELECT nombre, fuente FROM establecimientos'));
+    expect(rows).toEqual([{ nombre: 'Farmacia renombrada', fuente: 'osm' }]);
+
     await consultar(`UPDATE establecimientos SET fuente = 'campo', nombre = 'Verificada'`);
     expect(await upsertDesdeOsm(osm({ nombre: 'Otra vez OSM' }))).toBe('omitido');
     ({ rows } = await consultar('SELECT nombre, fuente FROM establecimientos'));
