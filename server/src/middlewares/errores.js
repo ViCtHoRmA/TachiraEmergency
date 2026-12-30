@@ -7,12 +7,15 @@ export function noEncontrado(_req, res) {
 
 /** Manejador central de errores: nunca expone detalles internos al cliente. */
 export function manejadorErrores(err, _req, res, _next) {
-  const estado = err.status ?? 500;
+  // Errores de body-parser (JSON mal formado, cuerpo demasiado grande).
+  const estado = err.status ?? err.statusCode ?? 500;
   if (estado >= 500) logger.error({ err }, 'Error no controlado');
+  const codigo = err.codigo ?? (estado >= 500 ? 'ERROR_INTERNO' : 'PETICION_INVALIDA');
   res.status(estado).json({
     error: {
-      codigo: err.codigo ?? 'ERROR_INTERNO',
+      codigo,
       mensaje: estado >= 500 ? 'Error interno del servidor' : err.message,
+      ...(err.detalles && estado < 500 ? { detalles: err.detalles } : {}),
     },
   });
 }

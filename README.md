@@ -17,7 +17,7 @@ El desarrollo avanza por fases, con un PR por fase:
 | ---- | -------------------------------------------------------------------- | --------- |
 | 0    | Scaffolding, docker-compose, lint, CI, README inicial                | Hecha     |
 | 1    | Modelo de datos, migraciones, seed, importador OSM, `calcularEstado` | Hecha     |
-| 2    | API REST, OpenAPI, pruebas con Supertest                             | Pendiente |
+| 2    | API REST, OpenAPI, pruebas con Supertest                             | Hecha     |
 | 3    | Frontend: mapa, lista, filtros, búsqueda, ficha, vista de emergencia | Pendiente |
 | 4    | Moderación, cuentas de institución, panel de administración          | Pendiente |
 | 5    | PWA y modo sin conexión                                              | Pendiente |
@@ -68,6 +68,20 @@ npm run test:coverage   # pruebas con cobertura (mínimo exigido: 80 % en shared
 Las pruebas del servidor necesitan la base de datos en marcha. Usan una base aparte
 (`TEST_DATABASE_URL` o, si no está definida, la de `DATABASE_URL` con el sufijo `_test`), que
 se crea y se migra sola.
+
+## API
+
+La API vive bajo `/api/v1` y está documentada con OpenAPI 3 en
+[`http://localhost:3000/api/docs`](http://localhost:3000/api/docs) (Swagger UI).
+
+- **Públicas:** listado con filtros (`tipo`, `servicio`, `abierto`, `es24h`, `q`, `bbox`), ficha,
+  historial de cambios y envío de reportes (limitado por IP).
+- **Moderador y admin:** cola de reportes en orden de llegada; aprobar, rechazar y deshacer.
+- **Admin:** alta, edición, baja lógica y «marcar como verificado»; gestión de cuentas.
+- **Sesión:** JWT con access token (15 min) y refresh token (7 días). El registro público solo
+  crea solicitudes de cuenta de institución, que un administrador debe aprobar.
+
+La API nunca recibe la ubicación del usuario y los logs no guardan la cadena de consulta.
 
 ## Datos
 
