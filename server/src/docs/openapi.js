@@ -16,6 +16,8 @@ const cuerpo = (schema) => ({ required: true, ...json(schema) });
 const paramId = { name: 'id', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } };
 const consulta = (name, schema, description) => ({ name, in: 'query', schema, description });
 const conToken = [{ bearerAuth: [] }];
+/** Rutas públicas que muestran más datos a un administrador. */
+const tokenOpcional = [{}, { bearerAuth: [] }];
 
 const E400 = error('Datos inválidos');
 const E401 = error('Falta el token o no es válido');
@@ -231,6 +233,7 @@ export const openapi = {
       get: {
         tags: ['Establecimientos'],
         summary: 'Lista establecimientos con filtros combinables',
+        security: tokenOpcional,
         parameters: [
           consulta(
             'tipo',
@@ -291,6 +294,7 @@ export const openapi = {
       get: {
         tags: ['Establecimientos'],
         summary: 'Ficha de un establecimiento',
+        security: tokenOpcional,
         responses: { 200: ok('Ficha', ref('Establecimiento')), 400: E400, 404: E404 },
       },
       patch: {
@@ -337,6 +341,7 @@ export const openapi = {
       get: {
         tags: ['Establecimientos'],
         summary: 'Historial de cambios, del más reciente al más antiguo',
+        security: tokenOpcional,
         responses: {
           200: ok('Cambios', {
             type: 'object',
