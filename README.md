@@ -18,7 +18,7 @@ El desarrollo avanza por fases, con un PR por fase:
 | 0    | Scaffolding, docker-compose, lint, CI, README inicial                | Hecha     |
 | 1    | Modelo de datos, migraciones, seed, importador OSM, `calcularEstado` | Hecha     |
 | 2    | API REST, OpenAPI, pruebas con Supertest                             | Hecha     |
-| 3    | Frontend: mapa, lista, filtros, búsqueda, ficha, vista de emergencia | Pendiente |
+| 3    | Frontend: mapa, lista, filtros, búsqueda, ficha, vista de emergencia | Hecha     |
 | 4    | Moderación, cuentas de institución, panel de administración          | Pendiente |
 | 5    | PWA y modo sin conexión                                              | Pendiente |
 | 6    | Opcionales                                                           | Pendiente |
@@ -68,6 +68,20 @@ npm run test:coverage   # pruebas con cobertura (mínimo exigido: 80 % en shared
 Las pruebas del servidor necesitan la base de datos en marcha. Usan una base aparte
 (`TEST_DATABASE_URL` o, si no está definida, la de `DATABASE_URL` con el sufijo `_test`), que
 se crea y se migra sola.
+
+## Aplicación web
+
+Con la API en marcha, `npm run dev -w client` abre la app en `http://localhost:5173`.
+
+- **Directorio (`/`):** mapa con marcadores agrupados y lista ordenada por distancia, sincronizados.
+  Los filtros (tipo, servicio, «abierto ahora», «24 horas») y la búsqueda quedan en la URL.
+- **Ficha (`/establecimientos/:id`):** datos, horario semanal, estado, antigüedad de la
+  verificación, llamada y «Cómo llegar».
+- **Emergencia (`/emergencia`):** urgencias, bomberos y banco de sangre más cercanos.
+
+La búsqueda, los filtros, la distancia y el estado se calculan en el dispositivo; la ubicación
+del usuario no sale del navegador. Sin permiso de ubicación, las distancias se miden desde el
+centro de San Cristóbal y la app lo avisa.
 
 ## API
 
