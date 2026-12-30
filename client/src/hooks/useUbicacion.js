@@ -15,24 +15,33 @@ export function useUbicacion() {
   );
   const [posicion, setPosicion] = useState(null);
 
-  const solicitar = useCallback(() => {
-    navigator.geolocation?.getCurrentPosition(
+  // `intento` reinicia el seguimiento cuando el usuario pide reintentar.
+  const [intento, setIntento] = useState(0);
+
+  useEffect(() => {
+    if (!navigator.geolocation) return undefined;
+    // Se sigue la posición para que las distancias no queden ancladas al punto inicial.
+    const id = navigator.geolocation.watchPosition(
       ({ coords }) => {
         setPosicion({ lat: coords.latitude, lng: coords.longitude });
         setEstado('ok');
       },
-      (error) => setEstado(error.code === 1 ? 'denegada' : 'no_disponible'),
+      (error) =>
+        // Un fallo pasajero no descarta la última posición conocida.
+        setEstado((previo) => {
+          if (error.code === 1) return 'denegada';
+          return previo === 'ok' ? 'ok' : 'no_disponible';
+        }),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
-  }, []);
-
-  useEffect(solicitar, [solicitar]);
+    return () => navigator.geolocation.clearWatch(id);
+  }, [intento]);
 
   const reintentar = useCallback(() => {
     if (!navigator.geolocation) return;
     setEstado('pidiendo');
-    solicitar();
-  }, [solicitar]);
+    setIntento((n) => n + 1);
+  }, []);
 
   const tienePosicion = estado === 'ok' && posicion;
   return {

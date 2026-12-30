@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.jsx';
@@ -91,7 +91,10 @@ beforeEach(() => {
       json: async () => ({ total: DATOS.length, datos: DATOS }),
     })),
   );
-  geolocalizacion = { getCurrentPosition: vi.fn((_ok, error) => error({ code: 1 })) };
+  geolocalizacion = {
+    watchPosition: vi.fn((_ok, error) => (error({ code: 1 }), 1)),
+    clearWatch: vi.fn(),
+  };
   Object.defineProperty(navigator, 'geolocation', { value: geolocalizacion, configurable: true });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -120,15 +123,21 @@ describe('pantalla principal', () => {
   });
 
   it('con permiso, ordena desde la ubicación del usuario y no la envía al servidor', async () => {
-    geolocalizacion.getCurrentPosition = vi.fn((ok) =>
-      ok({ coords: { latitude: 7.791, longitude: -72.225 } }),
-    );
+    let mover;
+    geolocalizacion.watchPosition = vi.fn((ok) => {
+      mover = (latitude) => ok({ coords: { latitude, longitude: -72.225 } });
+      mover(7.791);
+      return 1;
+    });
     montar();
     await screen.findByText('4 resultados', { exact: false });
     expect(nombres()[0]).toBe('Farmacia Lejana');
     expect(screen.queryByText(/desde el centro/)).not.toBeInTheDocument();
+    // Si el usuario se mueve, el orden se actualiza.
+    act(() => mover(7.7681));
+    expect(nombres()[0]).toBe('Hospital Central');
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(fetch.mock.calls)).not.toContain('7.791');
+    expect(JSON.stringify(fetch.mock.calls)).not.toMatch(/7\.791|7\.7681/);
   });
 
   it('los filtros se combinan y se reflejan en la URL', async () => {
