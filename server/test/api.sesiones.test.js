@@ -71,6 +71,10 @@ describe('ediciones de un administrador', () => {
     await upsertDesdeOsm(osm);
     const { rows } = await consultar(`SELECT id FROM establecimientos WHERE osm_id = 'node/123'`);
     const ruta = `${API}/establecimientos/${rows[0].id}`;
+    // Guardar sin cambiar nada no lo saca de OSM.
+    const igual = await como('admin', request(app).patch(ruta)).send({ nombre: 'Farmacia OSM' });
+    expect(igual.body.fuente).toBe('osm');
+    expect(await upsertDesdeOsm(osm)).toBe('actualizado');
     const res = await como('admin', request(app).patch(ruta)).send({
       nombre: 'Farmacia Corregida',
     });

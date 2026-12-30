@@ -79,7 +79,7 @@ export async function obtener(id, { incluirInactivos = false, ahora = new Date()
 
 /**
  * Aplica cambios a un establecimiento dentro de una transacción y registra en el historial
- * cada campo que realmente cambió.
+ * cada campo que realmente cambió. Si no cambia nada, tampoco cambia la fuente.
  *
  * @param {import('pg').PoolClient} cliente
  * @param {number} id
@@ -95,6 +95,9 @@ export async function aplicarCambios(cliente, id, cambios, origen) {
     Object.entries(cambios).filter(([campo, valor]) => !iguales(valorDe(actual, campo), valor)),
   );
   if (Object.keys(reales).length === 0) return actual;
+  // Un cambio real convierte el dato en uno de la fuente que lo origina, salvo que se indique otra.
+  if (cambios.fuente === undefined && actual.fuente !== origen.fuente)
+    reales.fuente = origen.fuente;
 
   const actualizado = await repo.actualizar(id, reales, cliente);
   for (const campo of Object.keys(reales)) {
@@ -135,17 +138,12 @@ export async function crear(datos, usuarioId, ahora = new Date()) {
 }
 
 /**
- * Edición hecha por un administrador. Salvo que indique otra fuente, el dato pasa a ser de
- * campo: así una reimportación de OSM no pisa la corrección.
+ * Edición hecha por un administrador. Si cambia algo y no indica otra fuente, el dato pasa a
+ * ser de campo: así una reimportación de OSM no pisa la corrección.
  */
 export async function editar(id, datos, usuarioId, ahora = new Date()) {
   const est = await transaccion((cliente) =>
-    aplicarCambios(
-      cliente,
-      id,
-      { fuente: 'campo', ...conUbicacion(datos) },
-      { fuente: 'campo', usuarioId },
-    ),
+    aplicarCambios(cliente, id, conUbicacion(datos), { fuente: 'campo', usuarioId }),
   );
   return conEstado(est, ahora);
 }
