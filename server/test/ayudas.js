@@ -7,11 +7,16 @@ import { crearUsuario } from '../src/services/auth.js';
 export const PASSWORD = 'ClaveDePrueba1';
 const DIA = 24 * 60 * 60 * 1000;
 const SIEMPRE = Object.fromEntries(
-  ['dom', 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'].map((d) => [d, [{ abre: '00:00', cierra: '23:59' }]]),
+  ['dom', 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'].map((d) => [
+    d,
+    [{ abre: '00:00', cierra: '23:59' }],
+  ]),
 );
 
 export const vaciarTablas = () =>
-  consultar('TRUNCATE establecimientos, usuarios, reportes, historial_cambios RESTART IDENTITY CASCADE');
+  consultar(
+    'TRUNCATE establecimientos, usuarios, reportes, historial_cambios RESTART IDENTITY CASCADE',
+  );
 
 /** Establecimientos con todos los estados posibles, cerca del centro de San Cristóbal. */
 export async function sembrarEstablecimientos() {

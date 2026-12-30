@@ -54,9 +54,9 @@ describe('GET /establecimientos', () => {
       'Farmacia Antigua',
       'Hospital Central',
     ]);
-    expect(nombres(await request(app).get(`${URL}?es24h=true&abierto=true&tipo=hospital`))).toEqual([
-      'Hospital Central',
-    ]);
+    expect(nombres(await request(app).get(`${URL}?es24h=true&abierto=true&tipo=hospital`))).toEqual(
+      ['Hospital Central'],
+    );
   });
 
   it('busca por nombre sin distinguir tildes ni mayúsculas', async () => {
@@ -124,15 +124,26 @@ describe('administración de establecimientos', () => {
 
   it('POST exige sesión y rol de admin', async () => {
     expect((await request(app).post(URL).send(nuevo)).status).toBe(401);
-    const res = await request(app).post(URL).set('Authorization', usuarios.moderador.bearer).send(nuevo);
+    const res = await request(app)
+      .post(URL)
+      .set('Authorization', usuarios.moderador.bearer)
+      .send(nuevo);
     expect(res.status).toBe(403);
     expect(res.body.error.codigo).toBe('PROHIBIDO');
   });
 
   it('POST crea el establecimiento como dato de campo verificado', async () => {
-    const res = await request(app).post(URL).set('Authorization', usuarios.admin.bearer).send(nuevo);
+    const res = await request(app)
+      .post(URL)
+      .set('Authorization', usuarios.admin.bearer)
+      .send(nuevo);
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ ...nuevo, fuente: 'campo', nivelConfianza: 'alta', activo: true });
+    expect(res.body).toMatchObject({
+      ...nuevo,
+      fuente: 'campo',
+      nivelConfianza: 'alta',
+      activo: true,
+    });
     expect(res.body.estado.codigo).toBe('sin_datos');
     creado = res.body;
   });
@@ -146,7 +157,10 @@ describe('administración de establecimientos', () => {
       { nombre: 'Sin coordenadas', tipo: 'farmacia' },
     ];
     for (const cuerpo of invalidos) {
-      const res = await request(app).post(URL).set('Authorization', usuarios.admin.bearer).send(cuerpo);
+      const res = await request(app)
+        .post(URL)
+        .set('Authorization', usuarios.admin.bearer)
+        .send(cuerpo);
       expect(res.status, JSON.stringify(cuerpo)).toBe(400);
     }
   });
@@ -176,13 +190,24 @@ describe('administración de establecimientos', () => {
     const admin = usuarios.admin.bearer;
     const ruta = `${URL}/${creado.id}`;
     expect((await request(app).patch(ruta).set('Authorization', admin).send({})).status).toBe(400);
-    expect((await request(app).patch(ruta).set('Authorization', admin).send({ lat: 7.7 })).status).toBe(400);
     expect(
-      (await request(app).patch(ruta).set('Authorization', usuarios.institucion.bearer).send({ nombre: 'Otro' }))
-        .status,
+      (await request(app).patch(ruta).set('Authorization', admin).send({ lat: 7.7 })).status,
+    ).toBe(400);
+    expect(
+      (
+        await request(app)
+          .patch(ruta)
+          .set('Authorization', usuarios.institucion.bearer)
+          .send({ nombre: 'Otro' })
+      ).status,
     ).toBe(403);
     expect(
-      (await request(app).patch(`${URL}/99999`).set('Authorization', admin).send({ nombre: 'Otro' })).status,
+      (
+        await request(app)
+          .patch(`${URL}/99999`)
+          .set('Authorization', admin)
+          .send({ nombre: 'Otro' })
+      ).status,
     ).toBe(404);
   });
 
@@ -197,18 +222,25 @@ describe('administración de establecimientos', () => {
 
     expect((await request(app).post(`${URL}/${est.vencida.id}/verificar`)).status).toBe(401);
     expect(
-      (await request(app).post(`${URL}/99999/verificar`).set('Authorization', usuarios.admin.bearer)).status,
+      (
+        await request(app)
+          .post(`${URL}/99999/verificar`)
+          .set('Authorization', usuarios.admin.bearer)
+      ).status,
     ).toBe(404);
   });
 
   it('DELETE hace una baja lógica', async () => {
     expect((await request(app).delete(`${URL}/${creado.id}`)).status).toBe(401);
-    const res = await request(app).delete(`${URL}/${creado.id}`).set('Authorization', usuarios.admin.bearer);
+    const res = await request(app)
+      .delete(`${URL}/${creado.id}`)
+      .set('Authorization', usuarios.admin.bearer);
     expect(res.status).toBe(200);
     expect(res.body.activo).toBe(false);
     expect((await request(app).get(`${URL}/${creado.id}`)).status).toBe(404);
     expect(
-      (await request(app).delete(`${URL}/99999`).set('Authorization', usuarios.admin.bearer)).status,
+      (await request(app).delete(`${URL}/99999`).set('Authorization', usuarios.admin.bearer))
+        .status,
     ).toBe(404);
   });
 

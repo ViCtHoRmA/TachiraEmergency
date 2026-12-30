@@ -5,7 +5,13 @@ import { env } from '../src/config/env.js';
 import { cerrarPool, consultar } from '../src/db/pool.js';
 import { openapi } from '../src/docs/openapi.js';
 import { crearRutas } from '../src/routes/index.js';
-import { appDePrueba, PASSWORD, sembrarEstablecimientos, sembrarUsuarios, vaciarTablas } from './ayudas.js';
+import {
+  appDePrueba,
+  PASSWORD,
+  sembrarEstablecimientos,
+  sembrarUsuarios,
+  vaciarTablas,
+} from './ayudas.js';
 
 const app = appDePrueba();
 const API = '/api/v1';
@@ -33,15 +39,21 @@ describe('POST /auth/login', () => {
   });
 
   it('responde 401 con el mismo mensaje si falla el email o la contraseña', async () => {
-    const a = await request(app).post(`${API}/auth/login`).send({ email: 'admin@prueba.test', password: 'x' });
-    const b = await request(app).post(`${API}/auth/login`).send({ email: 'nadie@prueba.test', password: 'x' });
+    const a = await request(app)
+      .post(`${API}/auth/login`)
+      .send({ email: 'admin@prueba.test', password: 'x' });
+    const b = await request(app)
+      .post(`${API}/auth/login`)
+      .send({ email: 'nadie@prueba.test', password: 'x' });
     expect(a.status).toBe(401);
     expect(b.status).toBe(401);
     expect(a.body).toEqual(b.body);
   });
 
   it('responde 400 si faltan datos o el JSON está mal formado', async () => {
-    expect((await request(app).post(`${API}/auth/login`).send({ email: 'no-es-email' })).status).toBe(400);
+    expect(
+      (await request(app).post(`${API}/auth/login`).send({ email: 'no-es-email' })).status,
+    ).toBe(400);
     const res = await request(app)
       .post(`${API}/auth/login`)
       .set('Content-Type', 'application/json')
@@ -53,7 +65,9 @@ describe('POST /auth/login', () => {
   it('limita los intentos por IP', async () => {
     const limitada = appDePrueba({ login: { ventanaMs: 60000, maximo: 2 } });
     const intento = () =>
-      request(limitada).post(`${API}/auth/login`).send({ email: 'nadie@prueba.test', password: 'x' });
+      request(limitada)
+        .post(`${API}/auth/login`)
+        .send({ email: 'nadie@prueba.test', password: 'x' });
     expect((await intento()).status).toBe(401);
     expect((await intento()).status).toBe(401);
     const res = await intento();
@@ -68,7 +82,9 @@ describe('POST /auth/refresh y GET /auth/yo', () => {
       .post(`${API}/auth/refresh`)
       .send({ refreshToken: usuarios.moderador.refreshToken });
     expect(res.status).toBe(200);
-    const yo = await request(app).get(`${API}/auth/yo`).set('Authorization', `Bearer ${res.body.accessToken}`);
+    const yo = await request(app)
+      .get(`${API}/auth/yo`)
+      .set('Authorization', `Bearer ${res.body.accessToken}`);
     expect(yo.status).toBe(200);
     expect(yo.body.usuario.rol).toBe('moderador');
   });
@@ -87,7 +103,13 @@ describe('POST /auth/refresh y GET /auth/yo', () => {
   it('rechaza tokens ausentes, mal formados, expirados o sin firma', async () => {
     const expirado = jwt.sign({ rol: 'admin' }, env.JWT_SECRET, { subject: '1', expiresIn: -10 });
     const sinFirma = jwt.sign({ rol: 'admin' }, '', { subject: '1', algorithm: 'none' });
-    for (const cabecera of [undefined, 'Bearer', 'Basic abc', `Bearer ${expirado}`, `Bearer ${sinFirma}`]) {
+    for (const cabecera of [
+      undefined,
+      'Bearer',
+      'Basic abc',
+      `Bearer ${expirado}`,
+      `Bearer ${sinFirma}`,
+    ]) {
       const peticion = request(app).get(`${API}/auth/yo`);
       if (cabecera) peticion.set('Authorization', cabecera);
       const res = await peticion;
@@ -119,7 +141,9 @@ describe('registro y administración de cuentas', () => {
 
   it('POST /auth/registro responde 409, 400 y no deja elegir el rol', async () => {
     const ruta = `${API}/auth/registro`;
-    const repetido = await request(app).post(ruta).send({ ...solicitud, establecimientoId: est.clinica.id });
+    const repetido = await request(app)
+      .post(ruta)
+      .send({ ...solicitud, establecimientoId: est.clinica.id });
     expect(repetido.status).toBe(409);
     const cuerpos = [
       { ...solicitud, email: 'a@prueba.test', establecimientoId: 99999 },
@@ -134,7 +158,9 @@ describe('registro y administración de cuentas', () => {
 
   it('GET /usuarios es solo para administradores', async () => {
     expect((await request(app).get(`${API}/usuarios`)).status).toBe(401);
-    const mod = await request(app).get(`${API}/usuarios`).set('Authorization', usuarios.moderador.bearer);
+    const mod = await request(app)
+      .get(`${API}/usuarios`)
+      .set('Authorization', usuarios.moderador.bearer);
     expect(mod.status).toBe(403);
     const res = await comoAdmin(request(app).get(`${API}/usuarios`));
     expect(res.status).toBe(200);
@@ -144,7 +170,9 @@ describe('registro y administración de cuentas', () => {
   });
 
   it('PATCH /usuarios/:id aprueba la cuenta y entonces puede iniciar sesión', async () => {
-    const res = await comoAdmin(request(app).patch(`${API}/usuarios/${pendiente.id}`)).send({ activo: true });
+    const res = await comoAdmin(request(app).patch(`${API}/usuarios/${pendiente.id}`)).send({
+      activo: true,
+    });
     expect(res.status).toBe(200);
     expect(res.body.activo).toBe(true);
     const login = await request(app).post(`${API}/auth/login`).send(solicitud);
@@ -155,15 +183,26 @@ describe('registro y administración de cuentas', () => {
   it('PATCH /usuarios/:id valida y protege la cuenta del propio admin', async () => {
     const ruta = `${API}/usuarios/${pendiente.id}`;
     expect((await comoAdmin(request(app).patch(ruta)).send({})).status).toBe(400);
-    expect((await comoAdmin(request(app).patch(ruta)).send({ establecimientoId: null })).status).toBe(400);
-    expect((await comoAdmin(request(app).patch(ruta)).send({ establecimientoId: 99999 })).status).toBe(400);
-    expect((await comoAdmin(request(app).patch(`${API}/usuarios/99999`)).send({ activo: false })).status).toBe(404);
-    const propio = await comoAdmin(request(app).patch(`${API}/usuarios/${usuarios.admin.id}`)).send({
-      activo: false,
-    });
+    expect(
+      (await comoAdmin(request(app).patch(ruta)).send({ establecimientoId: null })).status,
+    ).toBe(400);
+    expect(
+      (await comoAdmin(request(app).patch(ruta)).send({ establecimientoId: 99999 })).status,
+    ).toBe(400);
+    expect(
+      (await comoAdmin(request(app).patch(`${API}/usuarios/99999`)).send({ activo: false })).status,
+    ).toBe(404);
+    const propio = await comoAdmin(request(app).patch(`${API}/usuarios/${usuarios.admin.id}`)).send(
+      {
+        activo: false,
+      },
+    );
     expect(propio.status).toBe(409);
 
-    const aModerador = await comoAdmin(request(app).patch(ruta)).send({ rol: 'moderador', password: 'NuevaClave99' });
+    const aModerador = await comoAdmin(request(app).patch(ruta)).send({
+      rol: 'moderador',
+      password: 'NuevaClave99',
+    });
     expect(aModerador.body).toMatchObject({ rol: 'moderador', establecimientoId: null });
     const login = await request(app)
       .post(`${API}/auth/login`)
@@ -174,8 +213,12 @@ describe('registro y administración de cuentas', () => {
   it('una cuenta desactivada no puede renovar la sesión ni ver su perfil', async () => {
     const { id, refreshToken, bearer } = usuarios.institucion;
     await comoAdmin(request(app).patch(`${API}/usuarios/${id}`)).send({ activo: false });
-    expect((await request(app).post(`${API}/auth/refresh`).send({ refreshToken })).status).toBe(401);
-    expect((await request(app).get(`${API}/auth/yo`).set('Authorization', bearer)).status).toBe(401);
+    expect((await request(app).post(`${API}/auth/refresh`).send({ refreshToken })).status).toBe(
+      401,
+    );
+    expect((await request(app).get(`${API}/auth/yo`).set('Authorization', bearer)).status).toBe(
+      401,
+    );
   });
 
   it('POST /usuarios crea cuentas activas y valida', async () => {
@@ -192,7 +235,9 @@ describe('registro y administración de cuentas', () => {
     });
     expect(sinEst.status).toBe(400);
     expect((await request(app).post(ruta).send(nueva)).status).toBe(401);
-    const { rows } = await consultar(`SELECT password_hash FROM usuarios WHERE email = $1`, [nueva.email]);
+    const { rows } = await consultar(`SELECT password_hash FROM usuarios WHERE email = $1`, [
+      nueva.email,
+    ]);
     expect(rows[0].password_hash).toMatch(/^\$2[aby]\$/);
   });
 });
@@ -208,28 +253,21 @@ describe('documentación', () => {
   });
 
   it('documenta todas las rutas de la API, y solo esas', () => {
+    // Express 5 no expone el prefijo de un sub-router: cada uno se recorre con el suyo.
+    const prefijos = ['/auth', '/establecimientos', '/reportes', '/usuarios'];
     const reales = [];
-    const recorrer = (router, prefijo) => {
-      for (const capa of router.stack) {
-        const base = capa.matchers?.[0]?.('/__x__') ? '' : null;
-        if (capa.route) {
-          for (const metodo of Object.keys(capa.route.methods)) {
-            const ruta = `${prefijo}${capa.route.path}`.replace(/:(\w+)/g, '{$1}').replace(/(.)\/$/, '$1');
-            reales.push(`${metodo} ${ruta}`);
-          }
-        } else if (capa.handle?.stack && base !== undefined) {
-          recorrer(capa.handle, `${prefijo}${capa.__prefijo ?? ''}`);
-        }
+    const anotar = (capas, prefijo) => {
+      for (const { route } of capas) {
+        if (!route) continue;
+        const ruta = `${prefijo}${route.path}`.replace(/:(\w+)/g, '{$1}').replace(/(.)\/$/, '$1');
+        for (const metodo of Object.keys(route.methods)) reales.push(`${metodo} ${ruta}`);
       }
     };
-    // Express 5 no expone el prefijo de un sub-router: se recorre cada uno con su prefijo conocido.
-    const raiz = crearRutas();
-    const prefijos = ['/auth', '/establecimientos', '/reportes', '/usuarios'];
-    let n = 0;
-    for (const capa of raiz.stack) {
-      if (capa.route) recorrer({ stack: [capa] }, '');
-      else if (capa.handle?.stack) recorrer(capa.handle, prefijos[n++]);
-    }
+    const raiz = crearRutas().stack;
+    anotar(raiz, '');
+    raiz
+      .filter((capa) => capa.handle?.stack)
+      .forEach((capa, n) => anotar(capa.handle.stack, prefijos[n]));
     const documentadas = Object.entries(openapi.paths).flatMap(([ruta, metodos]) =>
       Object.keys(metodos)
         .filter((m) => m !== 'parameters')

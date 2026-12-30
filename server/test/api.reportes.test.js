@@ -18,7 +18,11 @@ afterAll(cerrarPool);
 const comoModerador = (peticion) => peticion.set('Authorization', usuarios.moderador.bearer);
 const reportar = (cuerpo) => request(app).post(`${API}/reportes`).send(cuerpo);
 const ficha = async (id) =>
-  (await request(app).get(`${API}/establecimientos/${id}`).set('Authorization', usuarios.admin.bearer)).body;
+  (
+    await request(app)
+      .get(`${API}/establecimientos/${id}`)
+      .set('Authorization', usuarios.admin.bearer)
+  ).body;
 const resolver = (id, accion, cuerpo = {}) =>
   comoModerador(request(app).post(`${API}/reportes/${id}/${accion}`)).send(cuerpo);
 
@@ -41,7 +45,11 @@ describe('POST /reportes', () => {
       { establecimientoId: id, tipo: 'servicio_nuevo', datos: { servicio: 'spa' } },
       { establecimientoId: id, tipo: 'servicio_nuevo' },
       { establecimientoId: id, tipo: 'horario_cambiado', datos: { horario: {} } },
-      { establecimientoId: id, tipo: 'horario_cambiado', datos: { horario: { lun: [{ abre: '8', cierra: '99:00' }] } } },
+      {
+        establecimientoId: id,
+        tipo: 'horario_cambiado',
+        datos: { horario: { lun: [{ abre: '8', cierra: '99:00' }] } },
+      },
       { establecimientoId: id, tipo: 'numero_incorrecto', datos: { telefonos: ['abc'] } },
       { establecimientoId: id, tipo: 'cerrado', datos: { activo: true } },
       { establecimientoId: id, tipo: 'disponibilidad_medicamento', datos: { medicamento: 'x' } },
@@ -58,12 +66,15 @@ describe('POST /reportes', () => {
 
   it('responde 404 si el establecimiento no existe o está dado de baja', async () => {
     expect((await reportar({ establecimientoId: 99999, tipo: 'cerrado' })).status).toBe(404);
-    expect((await reportar({ establecimientoId: est.inactiva.id, tipo: 'cerrado' })).status).toBe(404);
+    expect((await reportar({ establecimientoId: est.inactiva.id, tipo: 'cerrado' })).status).toBe(
+      404,
+    );
   });
 
   it('limita los reportes por IP', async () => {
     const limitada = appDePrueba({ reportes: { ventanaMs: 60000, maximo: 1 } });
-    const enviar = () => request(limitada).post(`${API}/reportes`).send({ establecimientoId: 99999, tipo: 'cerrado' });
+    const enviar = () =>
+      request(limitada).post(`${API}/reportes`).send({ establecimientoId: 99999, tipo: 'cerrado' });
     expect((await enviar()).status).toBe(404);
     const res = await enviar();
     expect(res.status).toBe(429);
@@ -76,10 +87,26 @@ describe('cola de moderación', () => {
 
   beforeAll(async () => {
     const cuerpos = [
-      { establecimientoId: est.clinica.id, tipo: 'horario_cambiado', datos: { horario: { lun: [{ abre: '22:00', cierra: '06:00' }] } } },
-      { establecimientoId: est.farmacia.id, tipo: 'numero_incorrecto', datos: { telefonos: ['0276-5550999'] } },
-      { establecimientoId: est.hospital.id, tipo: 'servicio_inexistente', datos: { servicio: 'pediatria' } },
-      { establecimientoId: est.hospital.id, tipo: 'disponibilidad_medicamento', datos: { medicamento: 'Losartán', disponible: true } },
+      {
+        establecimientoId: est.clinica.id,
+        tipo: 'horario_cambiado',
+        datos: { horario: { lun: [{ abre: '22:00', cierra: '06:00' }] } },
+      },
+      {
+        establecimientoId: est.farmacia.id,
+        tipo: 'numero_incorrecto',
+        datos: { telefonos: ['0276-5550999'] },
+      },
+      {
+        establecimientoId: est.hospital.id,
+        tipo: 'servicio_inexistente',
+        datos: { servicio: 'pediatria' },
+      },
+      {
+        establecimientoId: est.hospital.id,
+        tipo: 'disponibilidad_medicamento',
+        datos: { medicamento: 'Losartán', disponible: true },
+      },
       { establecimientoId: est.lejana.id, tipo: 'cerrado' },
       { establecimientoId: est.clinica.id, tipo: 'horario_cambiado', datos: { es24h: true } },
     ];
@@ -90,7 +117,9 @@ describe('cola de moderación', () => {
   it('exige sesión de moderador o admin', async () => {
     for (const ruta of ['/reportes', '/reportes/siguiente']) {
       expect((await request(app).get(`${API}${ruta}`)).status).toBe(401);
-      const inst = await request(app).get(`${API}${ruta}`).set('Authorization', usuarios.institucion.bearer);
+      const inst = await request(app)
+        .get(`${API}${ruta}`)
+        .set('Authorization', usuarios.institucion.bearer);
       expect(inst.status).toBe(403);
     }
     for (const accion of ['aprobar', 'rechazar', 'deshacer']) {
@@ -144,7 +173,11 @@ describe('cola de moderación', () => {
     expect(Date.now() - new Date(clinica.fechaVerificacion).getTime()).toBeLessThan(60000);
 
     const historial = await request(app).get(`${API}/establecimientos/${est.clinica.id}/historial`);
-    expect(historial.body.datos.map((c) => c.campo).sort()).toEqual(['fechaVerificacion', 'fuente', 'horario']);
+    expect(historial.body.datos.map((c) => c.campo).sort()).toEqual([
+      'fechaVerificacion',
+      'fuente',
+      'horario',
+    ]);
     expect(historial.body.datos[0].origen).toEqual({
       fuente: 'comunidad',
       reporteId: ids[0],
@@ -182,7 +215,8 @@ describe('cola de moderación', () => {
   });
 
   it('rechazar no toca el establecimiento', async () => {
-    const pendiente = (await comoModerador(request(app).get(`${API}/reportes/siguiente`))).body.reporte;
+    const pendiente = (await comoModerador(request(app).get(`${API}/reportes/siguiente`))).body
+      .reporte;
     const res = await resolver(pendiente.id, 'rechazar', { comentario: 'Sin evidencia' });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ estado: 'rechazado', comentarioModeracion: 'Sin evidencia' });
@@ -190,11 +224,17 @@ describe('cola de moderación', () => {
 
     const rechazados = await comoModerador(request(app).get(`${API}/reportes?estado=rechazado`));
     expect(rechazados.body.datos.map((r) => r.id)).toEqual([pendiente.id]);
-    expect((await comoModerador(request(app).get(`${API}/reportes/siguiente`))).body.reporte).toBeNull();
+    expect(
+      (await comoModerador(request(app).get(`${API}/reportes/siguiente`))).body.reporte,
+    ).toBeNull();
 
     // Deshacer un rechazo lo devuelve a la cola.
     const deshecho = await resolver(pendiente.id, 'deshacer');
-    expect(deshecho.body).toMatchObject({ estado: 'pendiente', moderadorId: null, resueltoEn: null });
+    expect(deshecho.body).toMatchObject({
+      estado: 'pendiente',
+      moderadorId: null,
+      resueltoEn: null,
+    });
     expect((await resolver(pendiente.id, 'deshacer')).status).toBe(409);
   });
 
@@ -207,7 +247,9 @@ describe('cola de moderación', () => {
     expect(new Date(farmacia.fechaVerificacion).getTime()).toBe(
       new Date(est.farmacia.fechaVerificacion).getTime(),
     );
-    const historial = await request(app).get(`${API}/establecimientos/${est.farmacia.id}/historial`);
+    const historial = await request(app).get(
+      `${API}/establecimientos/${est.farmacia.id}/historial`,
+    );
     expect(historial.body.datos).toEqual([]);
   });
 
@@ -219,7 +261,11 @@ describe('cola de moderación', () => {
     // El último cambio sí se puede deshacer, y entonces también el anterior.
     expect((await resolver(ids[5], 'deshacer')).status).toBe(200);
     expect((await resolver(ids[0], 'deshacer')).status).toBe(200);
-    expect(await ficha(est.clinica.id)).toMatchObject({ horario: null, es24h: false, fuente: 'osm' });
+    expect(await ficha(est.clinica.id)).toMatchObject({
+      horario: null,
+      es24h: false,
+      fuente: 'osm',
+    });
   });
 
   it('deshacer el cierre reactiva el establecimiento', async () => {
