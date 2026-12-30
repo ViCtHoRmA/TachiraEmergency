@@ -442,6 +442,12 @@ describe('administración', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[1]);
     expect(screen.getByLabelText('Nombre')).toHaveValue('Hospital Central');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('No cambiaste ningún dato.');
+    fireEvent.change(screen.getByLabelText(/Teléfonos/), { target: { value: 'abc' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() =>
+      expect(llamadasA('PATCH /establecimientos/2')[0].cuerpo).toEqual({ telefonos: ['abc'] }),
+    );
     expect(await screen.findByRole('alert')).toHaveTextContent('Teléfono inválido');
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(await screen.findByText('2 de 2 establecimientos')).toBeInTheDocument();

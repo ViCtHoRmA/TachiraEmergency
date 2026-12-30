@@ -53,20 +53,36 @@ export function FormularioEstablecimiento({ est, onGuardar, onCancelar }) {
     setErrores(faltas);
     if (Object.keys(faltas).length) return;
 
+    const datos = {
+      nombre: campos.nombre.trim(),
+      tipo: campos.tipo,
+      direccion: campos.direccion.trim() || null,
+      lat,
+      lng,
+      telefonos: separar(campos.telefonos),
+      servicios: campos.servicios,
+      es24h: campos.es24h,
+      horario,
+      nivelConfianza: campos.nivelConfianza,
+    };
+    // Al editar solo se envía lo que cambió en el formulario, para no pisar correcciones
+    // guardadas entretanto en los demás campos.
+    const cambios = est
+      ? Object.fromEntries(
+          Object.entries(datos).filter(
+            ([campo, valor]) => JSON.stringify(valor) !== JSON.stringify(est[campo] ?? null),
+          ),
+        )
+      : datos;
+    if ('lat' in cambios || 'lng' in cambios) Object.assign(cambios, { lat, lng });
+    if (Object.keys(cambios).length === 0) {
+      setErrores({ general: 'No cambiaste ningún dato.' });
+      return;
+    }
+
     setGuardando(true);
     try {
-      await onGuardar({
-        nombre: campos.nombre.trim(),
-        tipo: campos.tipo,
-        direccion: campos.direccion.trim() || null,
-        lat,
-        lng,
-        telefonos: separar(campos.telefonos),
-        servicios: campos.servicios,
-        es24h: campos.es24h,
-        horario,
-        nivelConfianza: campos.nivelConfianza,
-      });
+      await onGuardar(cambios);
     } catch (fallo) {
       const detalle = fallo.detalles
         ?.map?.((d) => d.mensaje)
