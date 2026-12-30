@@ -272,6 +272,7 @@ h2 {
   padding: 0.75rem;
   border: 1px solid var(--borde);
   border-radius: 0.5rem;
+  position: relative;
   background: #fff;
   cursor: pointer;
 }
@@ -311,7 +312,26 @@ h2 {
   font-size: 1rem;
 }
 
+.tarjeta-nombre button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Toda la tarjeta selecciona, pero el control real es el botón del nombre. */
+.tarjeta-nombre button::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
 .tarjeta-acciones {
+  position: relative;
+
   display: flex;
   gap: 1rem;
   margin: 0.5rem 0 0;

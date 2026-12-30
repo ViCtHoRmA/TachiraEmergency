@@ -37,10 +37,11 @@ export function Lista({
           }}
           className={`tarjeta${est.id === seleccionado ? ' tarjeta-seleccionada' : ''}`}
           aria-current={est.id === seleccionado ? 'true' : undefined}
-          onClick={() => onSeleccionar(est.id)}
         >
           <Tarjeta
             est={est}
+            seleccionado={est.id === seleccionado}
+            onSeleccionar={() => onSeleccionar(est.id)}
             enlaceFicha={enlaceFicha(est.id)}
             distanciaAproximada={distanciaAproximada}
           />

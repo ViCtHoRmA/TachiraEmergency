@@ -5,9 +5,17 @@ import { EtiquetaEstado } from './EtiquetaEstado.jsx';
 
 /**
  * Resumen de un establecimiento: nombre, tipo, distancia, estado y acciones rápidas.
- * @param {{ est: object, enlaceFicha: string, distanciaAproximada?: boolean }} props
+ * El nombre es un botón que selecciona el establecimiento en el mapa, también con teclado.
+ * @param {{ est: object, enlaceFicha: string, distanciaAproximada?: boolean,
+ *   seleccionado?: boolean, onSeleccionar?: () => void }} props
  */
-export function Tarjeta({ est, enlaceFicha, distanciaAproximada = false }) {
+export function Tarjeta({
+  est,
+  enlaceFicha,
+  distanciaAproximada = false,
+  seleccionado = false,
+  onSeleccionar,
+}) {
   const { color } = estiloDeTipo(est.tipo);
   const telefono = est.telefonos?.[0];
   return (
@@ -23,7 +31,16 @@ export function Tarjeta({ est, enlaceFicha, distanciaAproximada = false }) {
           </span>
         )}
       </p>
-      <h3 className="tarjeta-nombre">{est.nombre}</h3>
+      <h3 className="tarjeta-nombre">
+        <button
+          type="button"
+          title="Mostrar en el mapa"
+          aria-pressed={seleccionado}
+          onClick={onSeleccionar}
+        >
+          {est.nombre}
+        </button>
+      </h3>
       <EtiquetaEstado estado={est.estado} conDetalle />
       <p className="tarjeta-acciones">
         <Link to={enlaceFicha}>Ver ficha</Link>

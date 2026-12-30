@@ -171,7 +171,7 @@ describe('pantalla principal', () => {
       .closest('li');
     expect(tarjeta).toHaveAttribute('aria-current', 'true');
 
-    fireEvent.click(screen.getByRole('heading', { level: 3, name: 'Farmacia Lejana' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Farmacia Lejana' }));
     expect(mapa).toHaveAttribute('data-seleccionado', '1');
     expect(tarjeta).not.toHaveAttribute('aria-current');
   });
