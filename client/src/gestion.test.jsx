@@ -551,6 +551,16 @@ describe('administración', () => {
     expect(await screen.findByText('2 de 2 establecimientos')).toBeInTheDocument();
   });
 
+  it('confirma con el nombre del establecimiento aunque no se haya editado', async () => {
+    rutas['PATCH /establecimientos/2'] = () => [200, {}];
+    montar('/admin', sesionDe(ADMIN));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[1]);
+    fireEvent.change(screen.getByLabelText('Dirección'), { target: { value: 'Calle 5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Se guardó «Hospital Central»');
+    expect(llamadasA('PATCH /establecimientos/2')[0].cuerpo).toEqual({ direccion: 'Calle 5' });
+  });
+
   it('aprueba solicitudes de cuenta y crea cuentas', async () => {
     const pendiente = {
       id: 5,

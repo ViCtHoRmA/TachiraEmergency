@@ -56,7 +56,8 @@ export function Establecimientos() {
       await pedir(`/establecimientos/${edicion.id}`, { metodo: 'PATCH', cuerpo: campos });
     }
     setEdicion(null);
-    refrescar(`Se guardó «${campos.nombre}».`);
+    // Al editar solo llegan los campos modificados: el nombre puede no estar entre ellos.
+    refrescar(`Se guardó «${campos.nombre ?? edicion.nombre}».`);
   }
 
   if (edicion) {
