@@ -9,7 +9,20 @@ const ABIERTOS = ['abierto', '24_horas'];
 /** Añade el estado calculado en el momento de la consulta. */
 const conEstado = (est, ahora) => ({ ...est, estado: calcularEstado(est, ahora) });
 
-const iguales = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** Copia con las claves de los objetos ordenadas (JSONB no conserva el orden de las claves). */
+function canonico(valor) {
+  if (Array.isArray(valor)) return valor.map(canonico);
+  if (valor && typeof valor === 'object' && !(valor instanceof Date)) {
+    return Object.fromEntries(
+      Object.keys(valor)
+        .sort()
+        .map((clave) => [clave, canonico(valor[clave])]),
+    );
+  }
+  return valor ?? null;
+}
+
+const iguales = (a, b) => JSON.stringify(canonico(a)) === JSON.stringify(canonico(b));
 
 /** Valor de un campo tal como se guarda en el historial (la ubicación, como `{ lat, lng }`). */
 const valorDe = (est, campo) =>
@@ -121,10 +134,18 @@ export async function crear(datos, usuarioId, ahora = new Date()) {
   });
 }
 
-/** Edición hecha por un administrador. */
+/**
+ * Edición hecha por un administrador. Salvo que indique otra fuente, el dato pasa a ser de
+ * campo: así una reimportación de OSM no pisa la corrección.
+ */
 export async function editar(id, datos, usuarioId, ahora = new Date()) {
   const est = await transaccion((cliente) =>
-    aplicarCambios(cliente, id, conUbicacion(datos), { fuente: 'campo', usuarioId }),
+    aplicarCambios(
+      cliente,
+      id,
+      { fuente: 'campo', ...conUbicacion(datos) },
+      { fuente: 'campo', usuarioId },
+    ),
   );
   return conEstado(est, ahora);
 }
@@ -147,8 +168,9 @@ export function marcarVerificado(id, usuarioId, ahora = new Date()) {
  * la lista enlazada propia: cada cambio se inserta al inicio en O(1), así que el más
  * reciente queda siempre primero.
  */
-export async function historialDe(id) {
-  if (!(await repo.obtenerPorId(id))) throw noEncontrado('Establecimiento');
+export async function historialDe(id, { incluirInactivos = false } = {}) {
+  const est = await repo.obtenerPorId(id);
+  if (!est || (!est.activo && !incluirInactivos)) throw noEncontrado('Establecimiento');
   const lista = new ListaEnlazada();
   for (const cambio of await historial.porEstablecimiento(id)) lista.agregarAlInicio(cambio);
   return [...lista];
