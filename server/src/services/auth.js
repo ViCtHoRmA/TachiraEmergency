@@ -94,9 +94,11 @@ export async function editarUsuario(id, { password, ...cambios }, actorId) {
     );
   }
   if (cambios.establecimientoId != null) await exigirEstablecimiento(cambios.establecimientoId);
+  // El vínculo solo se toca si cambia el rol o el establecimiento (no al cambiar la contraseña).
+  const tocaVinculo = cambios.rol !== undefined || cambios.establecimientoId !== undefined;
   return usuarios.actualizar(id, {
     ...cambios,
-    establecimientoId: rol === 'institucion' ? establecimientoId : null,
+    ...(tocaVinculo ? { establecimientoId: rol === 'institucion' ? establecimientoId : null } : {}),
     ...(password ? { passwordHash: await hashear(password) } : {}),
   });
 }
