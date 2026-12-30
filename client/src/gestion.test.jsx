@@ -146,6 +146,19 @@ describe('reportar un cambio', () => {
     });
   });
 
+  it('permite reportar que ningún teléfono sirve', async () => {
+    rutas['POST /reportes'] = () => [201, { id: 1, estado: 'pendiente' }];
+    montar('/establecimientos/2');
+    await screen.findByRole('heading', { level: 1, name: 'Hospital Central' });
+    fireEvent.change(screen.getByLabelText('¿Qué cambió?'), {
+      target: { value: 'numero_incorrecto' },
+    });
+    fireEvent.change(screen.getByLabelText(/Teléfonos correctos/), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar reporte' }));
+    await screen.findByRole('status');
+    expect(llamadasA('POST /reportes')[0].cuerpo.datos).toEqual({ telefonos: [] });
+  });
+
   it('avisa si el servidor limita los envíos', async () => {
     rutas['POST /reportes'] = () => [429, { error: { mensaje: 'Demasiadas peticiones' } }];
     montar('/establecimientos/2');

@@ -48,9 +48,7 @@ export function FormularioReporte({ est }) {
         return { datos: { horario, es24h: false } };
       }
       case 'numero_incorrecto': {
-        const lista = separarTelefonos(telefonos);
-        if (!lista.length) return { errores: { telefonos: 'Escribe el teléfono correcto.' } };
-        return { datos: { telefonos: lista } };
+        return { datos: { telefonos: separarTelefonos(telefonos) } };
       }
       case 'servicio_nuevo':
       case 'servicio_inexistente':
@@ -151,7 +149,7 @@ export function FormularioReporte({ est }) {
             value={telefonos}
             onChange={(e) => setTelefonos(e.target.value)}
           />
-          {errores.telefonos && <p className="error-campo">{errores.telefonos}</p>}
+          <p className="ayuda">Déjalo vacío si ninguno de los teléfonos sirve.</p>
         </div>
       )}
 

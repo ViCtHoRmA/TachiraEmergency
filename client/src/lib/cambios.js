@@ -85,7 +85,9 @@ export function describirPropuesta({ tipo, datos }) {
         ? 'Nuevo horario: 24 horas.'
         : `Nuevo horario: ${resumirHorario(datos.horario)}.`;
     case 'numero_incorrecto':
-      return `Teléfonos correctos: ${formatearValor('telefonos', datos.telefonos)}.`;
+      return datos.telefonos.length
+        ? `Teléfonos correctos: ${datos.telefonos.join(', ')}.`
+        : 'Quitar todos los teléfonos.';
     case 'servicio_nuevo':
       return `Añadir el servicio: ${ETIQUETAS_SERVICIO[datos.servicio] ?? datos.servicio}.`;
     case 'servicio_inexistente':
