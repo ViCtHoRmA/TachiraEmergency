@@ -17,7 +17,12 @@ export async function consultarOverpass(url, consulta, buscar = fetch) {
     body: new URLSearchParams({ data: consulta }),
   });
   if (!respuesta.ok) throw new Error(`Overpass respondió ${respuesta.status}`);
-  return respuesta.json();
+  const datos = await respuesta.json();
+  // Overpass responde 200 con un `remark` y resultados parciales si se agota el tiempo o la memoria.
+  if (/runtime error/i.test(datos?.remark ?? '')) throw new Error(`Overpass: ${datos.remark}`);
+  if (!Array.isArray(datos?.elements))
+    throw new Error('Overpass devolvió una respuesta inesperada');
+  return datos;
 }
 
 /**
@@ -57,7 +62,7 @@ export async function importarOsm({ url, bbox, buscar, db }) {
   const respuesta = await consultarConRespaldo(url, consultaOverpass(bbox), buscar);
   const establecimientos = normalizarRespuesta(respuesta);
   const resumen = {
-    recibidos: respuesta.elements?.length ?? 0,
+    recibidos: respuesta.elements.length,
     validos: establecimientos.length,
     insertados: 0,
     actualizados: 0,

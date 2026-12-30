@@ -186,6 +186,18 @@ describe('importador OSM', () => {
     ]);
   });
 
+  it('trata como fallo un error de ejecución con HTTP 200', async () => {
+    const parcial = { elements: [], remark: 'runtime error: Query timed out in "query" at line 3' };
+    const buscar = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => parcial })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({}) })
+      .mockResolvedValueOnce(ok());
+    const urls = ['https://a.test/x', 'https://b.test/x', 'https://c.test/x'];
+    expect(await consultarConRespaldo(urls, 'q', buscar)).toBe(respuesta);
+    expect(buscar).toHaveBeenCalledTimes(3);
+  });
+
   it('informa todos los fallos si ningún servidor responde', async () => {
     const buscar = vi
       .fn()
