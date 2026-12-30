@@ -109,9 +109,14 @@ export function Moderacion() {
                 </p>
                 <h2 className="tarjeta-nombre">
                   {ETIQUETAS_TIPO_REPORTE[reporte.tipo]}:{' '}
-                  <Link to={`/establecimientos/${reporte.establecimientoId}`}>
-                    {reporte.establecimientoNombre}
-                  </Link>
+                  {directorio.indice.obtener(reporte.establecimientoId) ? (
+                    <Link to={`/establecimientos/${reporte.establecimientoId}`}>
+                      {reporte.establecimientoNombre}
+                    </Link>
+                  ) : (
+                    // Dado de baja: ya no tiene ficha pública.
+                    `${reporte.establecimientoNombre} (dado de baja)`
+                  )}
                 </h2>
                 <p>{describirPropuesta(reporte)}</p>
                 {reporte.comentario && <p className="cita">«{reporte.comentario}»</p>}

@@ -325,6 +325,8 @@ describe('moderación', () => {
   it('deshace una resolución y muestra el conflicto si lo hay', async () => {
     const aprobado = {
       ...REPORTE,
+      establecimientoId: 9,
+      establecimientoNombre: 'Farmacia Vieja',
       estado: 'aprobado',
       resueltoEn: HOY,
       comentarioModeracion: 'ok',
@@ -340,6 +342,8 @@ describe('moderación', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Aprobados' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Deshacer' }));
+    expect(screen.getByText(/Farmacia Vieja \(dado de baja\)/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Farmacia Vieja' })).not.toBeInTheDocument();
     expect(await screen.findByRole('alert')).toHaveTextContent('El establecimiento cambió después');
   });
 
