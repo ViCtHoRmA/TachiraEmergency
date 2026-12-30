@@ -16,7 +16,7 @@ El desarrollo avanza por fases, con un PR por fase:
 | Fase | Contenido                                                            | Estado    |
 | ---- | -------------------------------------------------------------------- | --------- |
 | 0    | Scaffolding, docker-compose, lint, CI, README inicial                | Hecha     |
-| 1    | Modelo de datos, migraciones, seed, importador OSM, `calcularEstado` | Pendiente |
+| 1    | Modelo de datos, migraciones, seed, importador OSM, `calcularEstado` | Hecha     |
 | 2    | API REST, OpenAPI, pruebas con Supertest                             | Pendiente |
 | 3    | Frontend: mapa, lista, filtros, búsqueda, ficha, vista de emergencia | Pendiente |
 | 4    | Moderación, cuentas de institución, panel de administración          | Pendiente |
@@ -51,6 +51,9 @@ docs/     Documentación (decisiones, arquitectura)
 cp .env.example .env        # ajusta las credenciales
 docker compose up -d        # PostgreSQL + PostGIS
 npm install
+npm run migrate             # crea el esquema (npm run migrate:down revierte la última migración)
+npm run seed                # datos de demostración y un usuario por rol (clave: DEMO_PASSWORD)
+npm run import:osm          # opcional: datos reales de OpenStreetMap (requiere internet)
 npm run dev                 # API en http://localhost:3000 y cliente en http://localhost:5173
 ```
 
@@ -59,8 +62,43 @@ npm run dev                 # API en http://localhost:3000 y cliente en http://l
 ```bash
 npm run lint            # ESLint + Prettier
 npm test                # pruebas de todos los workspaces
-npm run test:coverage   # pruebas con cobertura
+npm run test:coverage   # pruebas con cobertura (mínimo exigido: 80 % en shared/ y server/)
 ```
+
+Las pruebas del servidor necesitan la base de datos en marcha. Usan una base aparte
+(`TEST_DATABASE_URL` o, si no está definida, la de `DATABASE_URL` con el sufijo `_test`), que
+se crea y se migra sola.
+
+## Datos
+
+- **Seed:** 18 establecimientos ficticios (teléfonos con prefijo 555) que cubren todos los tipos
+  y estados, más los usuarios `admin@demo.tachira.test`, `moderador@demo.tachira.test` e
+  `institucion@demo.tachira.test`.
+- **OpenStreetMap:** `npm run import:osm` consulta Overpass, normaliza y hace un _upsert_ por
+  `osm_id`. Nunca modifica registros cuya fuente ya no es `osm`. Los horarios de OSM que no se
+  entienden por completo se guardan como «sin datos».
+
+## Estado de un establecimiento
+
+`calcularEstado(establecimiento, ahora)` (en `shared/src/estado/`) es una función pura que usan
+el cliente y el servidor. Devuelve, por prioridad: `verificar_horario` (verificación inexistente
+o de más de 180 días), `24_horas`, `sin_datos`, `abierto` o `cerrado`. Trabaja siempre en la
+zona `America/Caracas`.
+
+## Estructuras de datos
+
+Implementadas a mano en [`shared/src/ds/`](shared/src/ds), con pruebas.
+
+| Estructura     | Archivo            | Uso en el proyecto                                                           | Operaciones clave (coste)                        |
+| -------------- | ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------ |
+| Cola           | `Cola.js`          | Cola de moderación: los reportes se atienden por orden de llegada.           | `encolar`, `desencolar` — O(1)                   |
+| Pila           | `Pila.js`          | Deshacer las últimas acciones del moderador.                                 | `apilar`, `desapilar` — O(1)                     |
+| Lista enlazada | `ListaEnlazada.js` | Historial de cambios de un establecimiento, del más reciente al más antiguo. | `agregarAlInicio` — O(1); `buscar` — O(n)        |
+| Tabla hash     | `TablaHash.js`     | Índice en memoria por id, tipo y servicio para filtrar sin conexión.         | `establecer`, `obtener` — O(1) promedio          |
+| Trie           | `Trie.js`          | Búsqueda por prefijo de establecimientos y medicamentos.                     | `insertar` — O(k); `buscarPorPrefijo` — O(k + r) |
+| Cola prioridad | `ColaPrioridad.js` | Los N servicios más cercanos a la ubicación del usuario.                     | `insertar`, `extraer` — O(log n)                 |
+
+No se implementó un grafo: el proyecto no calcula rutas y no aportaría valor.
 
 ## Variables de entorno
 
