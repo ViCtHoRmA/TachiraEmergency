@@ -1,7 +1,7 @@
 import { BBOX_SAN_CRISTOBAL, ETIQUETAS_TIPO } from '@tachira/shared';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import 'react-leaflet-cluster/dist/assets/MarkerCluster.css';
@@ -27,6 +27,15 @@ function crearIcono(tipo, seleccionado) {
     iconAnchor: [lado / 2, lado / 2],
     popupAnchor: [0, -lado / 2],
   });
+}
+
+const ICONOS = new Map();
+
+/** Devuelve el ícono de un tipo, reutilizando los ya creados. */
+function icono(tipo, seleccionado) {
+  const clave = `${tipo}:${seleccionado}`;
+  if (!ICONOS.has(clave)) ICONOS.set(clave, crearIcono(tipo, seleccionado));
+  return ICONOS.get(clave);
 }
 
 /** Centra el mapa en el establecimiento seleccionado y abre su ventana. */
@@ -62,13 +71,6 @@ export default function Mapa({
 }) {
   const marcadores = useRef(new Map());
   const grupo = useRef(null);
-  const iconos = useMemo(() => new Map(), []);
-  const icono = (tipo, activo) => {
-    const clave = `${tipo}:${activo}`;
-    if (!iconos.has(clave)) iconos.set(clave, crearIcono(tipo, activo));
-    return iconos.get(clave);
-  };
-
   return (
     <MapContainer className="mapa" bounds={LIMITES} scrollWheelZoom>
       <TileLayer

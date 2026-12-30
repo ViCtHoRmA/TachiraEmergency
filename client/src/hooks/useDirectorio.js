@@ -15,7 +15,6 @@ export function useDirectorio() {
 
   useEffect(() => {
     const control = new AbortController();
-    setEstado('cargando');
     obtenerEstablecimientos(control.signal)
       .then((datos) => {
         setIndice(new IndiceDirectorio(datos));
@@ -30,6 +29,9 @@ export function useDirectorio() {
     return () => control.abort();
   }, [intento]);
 
-  const recargar = useCallback(() => setIntento((n) => n + 1), []);
+  const recargar = useCallback(() => {
+    setEstado('cargando');
+    setIntento((n) => n + 1);
+  }, []);
   return { indice, estado, error, recargar };
 }

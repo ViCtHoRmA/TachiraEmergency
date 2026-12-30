@@ -10,16 +10,13 @@ import { useCallback, useEffect, useState } from 'react';
  *   estado: 'pidiendo' | 'ok' | 'denegada' | 'no_disponible', reintentar: () => void }}
  */
 export function useUbicacion() {
-  const [estado, setEstado] = useState('pidiendo');
+  const [estado, setEstado] = useState(() =>
+    navigator.geolocation ? 'pidiendo' : 'no_disponible',
+  );
   const [posicion, setPosicion] = useState(null);
 
-  const pedir = useCallback(() => {
-    if (!navigator.geolocation) {
-      setEstado('no_disponible');
-      return;
-    }
-    setEstado('pidiendo');
-    navigator.geolocation.getCurrentPosition(
+  const solicitar = useCallback(() => {
+    navigator.geolocation?.getCurrentPosition(
       ({ coords }) => {
         setPosicion({ lat: coords.latitude, lng: coords.longitude });
         setEstado('ok');
@@ -29,13 +26,19 @@ export function useUbicacion() {
     );
   }, []);
 
-  useEffect(pedir, [pedir]);
+  useEffect(solicitar, [solicitar]);
+
+  const reintentar = useCallback(() => {
+    if (!navigator.geolocation) return;
+    setEstado('pidiendo');
+    solicitar();
+  }, [solicitar]);
 
   const tienePosicion = estado === 'ok' && posicion;
   return {
     origen: tienePosicion ? posicion : CENTRO_SAN_CRISTOBAL,
     esAproximada: !tienePosicion,
     estado,
-    reintentar: pedir,
+    reintentar,
   };
 }
