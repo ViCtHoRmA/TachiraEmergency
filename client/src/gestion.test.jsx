@@ -365,6 +365,16 @@ describe('moderación', () => {
     expect(await screen.findByText(/1 reporte en cola/)).toBeInTheDocument();
     // El directorio público se vuelve a descargar.
     await waitFor(() => expect(llamadasA('GET /establecimientos')).toHaveLength(2));
+
+    // La resolución queda en la pila de la sesión y se puede deshacer de un toque.
+    rutas['POST /reportes/7/deshacer'] = () => {
+      cola = [REPORTE, segundo];
+      return [200, REPORTE];
+    };
+    fireEvent.click(screen.getByRole('button', { name: /Deshacer mi última acción.*7/ }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Resolución deshecha');
+    expect(llamadasA('POST /reportes/7/deshacer')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /Deshacer mi última acción/ })).toBeNull();
   });
 
   it('deshace una resolución y muestra el conflicto si lo hay', async () => {

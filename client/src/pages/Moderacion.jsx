@@ -1,5 +1,5 @@
-import { ESTADOS_REPORTE, ETIQUETAS_TIPO_REPORTE } from '@tachira/shared';
-import { useCallback, useState } from 'react';
+import { ESTADOS_REPORTE, ETIQUETAS_TIPO_REPORTE, Pila } from '@tachira/shared';
+import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp, useSesion } from '../contexto.js';
 import { useConsulta } from '../hooks/useConsulta.js';
@@ -10,6 +10,9 @@ const TITULOS = { pendiente: 'Pendientes', aprobado: 'Aprobados', rechazado: 'Re
 /**
  * Cola de moderación (F1.13): los reportes pendientes llegan en orden de llegada y solo el
  * primero se puede resolver. Los ya resueltos se pueden deshacer.
+ *
+ * Las resoluciones de esta sesión se guardan en una `Pila`: «Deshacer mi última acción» saca
+ * la más reciente, que es el orden en que la API permite revertir cambios encadenados.
  */
 export function Moderacion() {
   const { pedir } = useSesion();
@@ -18,6 +21,8 @@ export function Moderacion() {
   const [comentario, setComentario] = useState('');
   const [aviso, setAviso] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const acciones = useRef(new Pila());
+  const [ultima, setUltima] = useState(null);
 
   const consultar = useCallback(() => pedir(`/reportes?estado=${estado}`), [pedir, estado]);
   const { datos, error, cargando, recargar } = useConsulta(consultar);
@@ -34,6 +39,18 @@ export function Moderacion() {
             : { comentario: comentario.trim() },
       });
       setComentario('');
+      if (accion === 'deshacer') {
+        // Si se deshizo desde la lista, la acción también sale de la pila.
+        const resto = acciones.current
+          .aArreglo()
+          .filter((r) => r.id !== reporte.id)
+          .reverse();
+        acciones.current.vaciar();
+        resto.forEach((r) => acciones.current.apilar(r));
+      } else {
+        acciones.current.apilar(reporte);
+      }
+      setUltima(acciones.current.cima() ?? null);
       setAviso({
         tipo: 'exito',
         texto: {
@@ -80,6 +97,18 @@ export function Moderacion() {
           role={aviso.tipo === 'exito' ? 'status' : 'alert'}
         >
           {aviso.texto}
+        </p>
+      )}
+      {ultima && (
+        <p>
+          <button
+            type="button"
+            className="boton"
+            disabled={ocupado}
+            onClick={() => resolver(ultima, 'deshacer')}
+          >
+            Deshacer mi última acción (reporte n.º {ultima.id})
+          </button>
         </p>
       )}
       {error && <p role="alert">No se pudieron cargar los reportes. {error}</p>}
