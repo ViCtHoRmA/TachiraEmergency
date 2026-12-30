@@ -204,6 +204,51 @@ describe('reportar un cambio', () => {
   });
 });
 
+describe('medicamentos', () => {
+  it('busca dónde hay un medicamento', async () => {
+    rutas['GET /medicamentos'] = () => [
+      200,
+      {
+        total: 1,
+        datos: [
+          {
+            establecimientoId: 2,
+            establecimientoNombre: 'Hospital Central',
+            medicamento: 'Losartán 50 mg',
+            disponible: true,
+            fecha: HOY,
+          },
+        ],
+      },
+    ];
+    montar('/medicamentos');
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('al menos dos letras');
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: ' losartán ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText('1 reporte')).toBeInTheDocument();
+    expect(llamadasA('GET /medicamentos?q=losart%C3%A1n')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Hospital Central' })).toHaveAttribute(
+      'href',
+      '/establecimientos/2',
+    );
+    expect(screen.getByText('Disponible')).toBeInTheDocument();
+  });
+
+  it('avisa si no hay reportes o si falla la búsqueda', async () => {
+    rutas['GET /medicamentos'] = () => [200, { total: 0, datos: [] }];
+    montar('/medicamentos');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'xyz' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText(/No hay reportes de ese medicamento/)).toBeInTheDocument();
+
+    rutas['GET /medicamentos'] = () => [500, { error: { mensaje: 'Error interno' } }];
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo buscar. Error interno');
+  });
+});
+
 describe('acceso', () => {
   it('inicia sesión, lleva al panel del rol y permite salir', async () => {
     rutas['POST /auth/login'] = () => [200, sesionDe(ADMIN)];
@@ -320,6 +365,16 @@ describe('moderación', () => {
     expect(await screen.findByText(/1 reporte en cola/)).toBeInTheDocument();
     // El directorio público se vuelve a descargar.
     await waitFor(() => expect(llamadasA('GET /establecimientos')).toHaveLength(2));
+
+    // La resolución queda en la pila de la sesión y se puede deshacer de un toque.
+    rutas['POST /reportes/7/deshacer'] = () => {
+      cola = [REPORTE, segundo];
+      return [200, REPORTE];
+    };
+    fireEvent.click(screen.getByRole('button', { name: /Deshacer mi última acción.*7/ }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Resolución deshecha');
+    expect(llamadasA('POST /reportes/7/deshacer')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /Deshacer mi última acción/ })).toBeNull();
   });
 
   it('deshace una resolución y muestra el conflicto si lo hay', async () => {

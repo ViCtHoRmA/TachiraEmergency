@@ -79,6 +79,7 @@ export const openapi = {
   tags: [
     { name: 'Establecimientos' },
     { name: 'Reportes', description: 'Reportes de la comunidad y cola de moderación' },
+    { name: 'Medicamentos', description: 'Disponibilidad según reportes aprobados (opcional)' },
     { name: 'Autenticación' },
     { name: 'Usuarios', description: 'Administración de cuentas' },
     { name: 'Sistema' },
@@ -391,6 +392,45 @@ export const openapi = {
           }),
           401: E401,
           403: E403,
+        },
+      },
+    },
+    '/medicamentos': {
+      get: {
+        tags: ['Medicamentos'],
+        summary: 'Busca dónde hay un medicamento',
+        description:
+          'Busca por prefijo, sin distinguir tildes ni mayúsculas, en los reportes de disponibilidad aprobados. Devuelve el último reporte de cada establecimiento activo.',
+        parameters: [
+          { name: 'q', in: 'query', required: true, schema: { type: 'string', minLength: 2 } },
+          {
+            name: 'limite',
+            in: 'query',
+            schema: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+          },
+        ],
+        responses: {
+          200: ok('Coincidencias; primero donde está disponible', {
+            type: 'object',
+            properties: {
+              consulta: { type: 'string' },
+              total: { type: 'integer' },
+              datos: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    establecimientoId: { type: 'integer' },
+                    establecimientoNombre: { type: 'string' },
+                    medicamento: { type: 'string' },
+                    disponible: { type: 'boolean' },
+                    fecha: { type: 'string', format: 'date-time' },
+                  },
+                },
+              },
+            },
+          }),
+          400: E400,
         },
       },
     },
