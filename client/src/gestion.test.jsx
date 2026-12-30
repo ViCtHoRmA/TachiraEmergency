@@ -204,6 +204,51 @@ describe('reportar un cambio', () => {
   });
 });
 
+describe('medicamentos', () => {
+  it('busca dónde hay un medicamento', async () => {
+    rutas['GET /medicamentos'] = () => [
+      200,
+      {
+        total: 1,
+        datos: [
+          {
+            establecimientoId: 2,
+            establecimientoNombre: 'Hospital Central',
+            medicamento: 'Losartán 50 mg',
+            disponible: true,
+            fecha: HOY,
+          },
+        ],
+      },
+    ];
+    montar('/medicamentos');
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('al menos dos letras');
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: ' losartán ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText('1 reporte')).toBeInTheDocument();
+    expect(llamadasA('GET /medicamentos?q=losart%C3%A1n')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Hospital Central' })).toHaveAttribute(
+      'href',
+      '/establecimientos/2',
+    );
+    expect(screen.getByText('Disponible')).toBeInTheDocument();
+  });
+
+  it('avisa si no hay reportes o si falla la búsqueda', async () => {
+    rutas['GET /medicamentos'] = () => [200, { total: 0, datos: [] }];
+    montar('/medicamentos');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'xyz' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText(/No hay reportes de ese medicamento/)).toBeInTheDocument();
+
+    rutas['GET /medicamentos'] = () => [500, { error: { mensaje: 'Error interno' } }];
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo buscar. Error interno');
+  });
+});
+
 describe('acceso', () => {
   it('inicia sesión, lleva al panel del rol y permite salir', async () => {
     rutas['POST /auth/login'] = () => [200, sesionDe(ADMIN)];

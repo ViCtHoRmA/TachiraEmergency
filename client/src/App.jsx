@@ -13,6 +13,7 @@ import { Admin } from './pages/Admin.jsx';
 import { Emergencia } from './pages/Emergencia.jsx';
 import { Ficha } from './pages/Ficha.jsx';
 import { Inicio } from './pages/Inicio.jsx';
+import { Medicamentos } from './pages/Medicamentos.jsx';
 import { MiCuenta } from './pages/MiCuenta.jsx';
 import { Moderacion } from './pages/Moderacion.jsx';
 
@@ -42,6 +43,7 @@ export function App() {
             <Route path="/" element={<Inicio />} />
             <Route path="/establecimientos/:id" element={<Ficha />} />
             <Route path="/emergencia" element={<Emergencia />} />
+            <Route path="/medicamentos" element={<Medicamentos />} />
             <Route path="/acceso" element={<Acceso />} />
             <Route
               path="/cuenta"

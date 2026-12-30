@@ -16,6 +16,7 @@ export function Cabecera() {
           Directorio
         </NavLink>
         <NavLink to="/emergencia">Emergencia</NavLink>
+        <NavLink to="/medicamentos">Medicamentos</NavLink>
         {(rol === 'moderador' || rol === 'admin') && <NavLink to="/moderacion">Moderación</NavLink>}
         {rol === 'admin' && <NavLink to="/admin">Administración</NavLink>}
         {usuario ? (
