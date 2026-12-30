@@ -66,8 +66,14 @@ export function useDirectorio() {
   // Al recuperar la conexión se vuelve a sincronizar sin que la persona tenga que pedirlo.
   useEffect(() => {
     const sincronizar = () => setIntento((n) => n + 1);
+    // Al perderla, lo que hay en pantalla pasa a ser una copia que puede quedar desactualizada.
+    const avisar = () => setDatos((d) => (d.estado === 'listo' ? { ...d, origen: 'guardado' } : d));
     window.addEventListener('online', sincronizar);
-    return () => window.removeEventListener('online', sincronizar);
+    window.addEventListener('offline', avisar);
+    return () => {
+      window.removeEventListener('online', sincronizar);
+      window.removeEventListener('offline', avisar);
+    };
   }, []);
 
   const recargar = useCallback(() => {

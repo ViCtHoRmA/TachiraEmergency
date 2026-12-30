@@ -95,6 +95,18 @@ describe('modo sin conexión', () => {
     expect(screen.getAllByText(/24 horas/).length).toBeGreaterThan(0);
   });
 
+  it('avisa si la conexión se pierde con la app abierta', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => respuesta([EST])),
+    );
+    montar();
+    await screen.findByText(/Última sincronización:/);
+    fireEvent(window, new Event('offline'));
+    expect(await screen.findByText(/Sin conexión\./)).toBeInTheDocument();
+    expect(screen.getByText(/1 resultado,/)).toBeInTheDocument();
+  });
+
   it('sin red y sin copia muestra el error', async () => {
     vi.stubGlobal('fetch', vi.fn(sinRed));
     montar();
