@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { AvisoUbicacion } from '../components/AvisoUbicacion.jsx';
 import { EstadoCarga } from '../components/EstadoCarga.jsx';
 import { Filtros } from '../components/Filtros.jsx';
+import { LimiteDeError } from '../components/LimiteDeError.jsx';
 import { Lista } from '../components/Lista.jsx';
 import { useApp } from '../contexto.js';
 import { useFiltros } from '../hooks/useFiltros.js';
@@ -52,16 +53,24 @@ export function Inicio() {
         )}
       </section>
       <section className="zona-mapa" aria-label="Mapa">
-        <Suspense fallback={<p className="vacio">Cargando el mapa…</p>}>
-          <Mapa
-            establecimientos={resultados}
-            seleccionado={seleccionado}
-            onSeleccionar={setSeleccionado}
-            enlaceFicha={enlaceFicha}
-            origen={ubicacion.origen}
-            mostrarOrigen={!ubicacion.esAproximada}
-          />
-        </Suspense>
+        <LimiteDeError
+          alternativa={
+            <p className="vacio" role="alert">
+              No se pudo cargar el mapa. La lista sigue disponible.
+            </p>
+          }
+        >
+          <Suspense fallback={<p className="vacio">Cargando el mapa…</p>}>
+            <Mapa
+              establecimientos={resultados}
+              seleccionado={seleccionado}
+              onSeleccionar={setSeleccionado}
+              enlaceFicha={enlaceFicha}
+              origen={ubicacion.origen}
+              mostrarOrigen={!ubicacion.esAproximada}
+            />
+          </Suspense>
+        </LimiteDeError>
       </section>
     </main>
   );
