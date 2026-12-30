@@ -3,15 +3,20 @@ import { DIAS_SEMANA, ETIQUETAS_DIA, momentoLocal, tieneHorario } from '@tachira
 // La semana se muestra de lunes a domingo.
 const ORDEN = [1, 2, 3, 4, 5, 6, 0];
 
-/** Tramos del día: los que vienen de la noche anterior y los propios. */
+/**
+ * Tramos del día: los que vienen de la noche anterior y los propios. Un cierre a las 00:00
+ * termina con el día, así que no deja nada para el siguiente.
+ */
 function tramosDelDia(horario, indice) {
   const anterior = horario[DIAS_SEMANA[(indice + 6) % 7]] ?? [];
   const propios = horario[DIAS_SEMANA[indice]] ?? [];
   return [
-    ...anterior.filter((i) => i.cierra < i.abre).map((i) => `hasta las ${i.cierra}`),
+    ...anterior
+      .filter((i) => i.cierra < i.abre && i.cierra !== '00:00')
+      .map((i) => `hasta las ${i.cierra}`),
     ...propios.map((i) => {
       if (i.abre === i.cierra) return 'Todo el día';
-      return `${i.abre} a ${i.cierra}${i.cierra < i.abre ? ' del día siguiente' : ''}`;
+      return `${i.abre} a ${i.cierra}${i.cierra < i.abre && i.cierra !== '00:00' ? ' del día siguiente' : ''}`;
     }),
   ];
 }

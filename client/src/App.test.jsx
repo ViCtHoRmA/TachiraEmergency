@@ -273,13 +273,18 @@ describe('ficha', () => {
   });
 
   it('un turno nocturno aparece también en el día siguiente', async () => {
-    DATOS[0].horario = { sab: [{ abre: '22:00', cierra: '06:00' }] };
+    DATOS[0].horario = {
+      sab: [{ abre: '22:00', cierra: '06:00' }],
+      mar: [{ abre: '18:00', cierra: '00:00' }],
+    };
     montar('/establecimientos/1');
     await screen.findByRole('heading', { level: 1, name: 'Farmacia Lejana' });
     const fila = (dia) => screen.getByRole('rowheader', { name: dia }).closest('tr');
     expect(fila(/Sábado/)).toHaveTextContent('22:00 a 06:00 del día siguiente');
     expect(fila(/Domingo/)).toHaveTextContent('hasta las 06:00');
     expect(fila(/Lunes/)).toHaveTextContent('Cerrado');
+    expect(fila(/Martes/).textContent).toMatch(/18:00 a 00:00$/);
+    expect(fila(/Miércoles/)).toHaveTextContent('Cerrado');
     DATOS[0].horario = null;
   });
 
