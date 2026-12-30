@@ -20,7 +20,7 @@ El desarrollo avanza por fases, con un PR por fase:
 | 2    | API REST, OpenAPI, pruebas con Supertest                             | Hecha     |
 | 3    | Frontend: mapa, lista, filtros, búsqueda, ficha, vista de emergencia | Hecha     |
 | 4    | Moderación, cuentas de institución, panel de administración          | Hecha     |
-| 5    | PWA y modo sin conexión                                              | Pendiente |
+| 5    | PWA y modo sin conexión                                              | Hecha     |
 | 6    | Opcionales                                                           | Pendiente |
 
 ## Stack
@@ -95,6 +95,20 @@ El seed crea tres cuentas de demostración (`admin@demo.tachira.test`,
 La búsqueda, los filtros, la distancia y el estado se calculan en el dispositivo; la ubicación
 del usuario no sale del navegador. Sin permiso de ubicación, las distancias se miden desde el
 centro de San Cristóbal y la app lo avisa.
+
+### Instalación y uso sin conexión
+
+- La app es una PWA: el navegador ofrece instalarla y un service worker guarda la aplicación y
+  las teselas del mapa ya vistas.
+- Cada vez que se descarga, el directorio de San Cristóbal se guarda en IndexedDB. Sin señal, la
+  app usa esa copia: la búsqueda, los filtros, las fichas y el estado «abierto ahora» se siguen
+  calculando en el dispositivo.
+- Bajo la cabecera se ve la fecha de la última sincronización; sin conexión, un aviso indica que
+  los datos son los guardados. Al recuperar la señal se sincroniza sola.
+- Enviar reportes, moderar y administrar requieren conexión.
+
+El service worker solo existe en la compilación. Para probarlo: `npm run build` y luego
+`npm run preview -w client` (usa la API en `http://localhost:3000`).
 
 ## API
 
