@@ -134,10 +134,9 @@ export async function buscar(filtros = {}, db = obtenerPool()) {
   if (filtros.es24h !== undefined) condiciones.push(`es_24h = ${parametro(filtros.es24h)}`);
   if (filtros.bbox) {
     const [sur, oeste, norte, este] = filtros.bbox;
-    condiciones.push(
-      `ubicacion && ST_MakeEnvelope(${parametro(oeste)}, ${parametro(sur)}, ${parametro(este)}, ` +
-        `${parametro(norte)}, 4326)::geography`,
-    );
+    const caja = `ST_MakeEnvelope(${parametro(oeste)}, ${parametro(sur)}, ${parametro(este)}, ${parametro(norte)}, 4326)`;
+    // El operador sobre `geography` usa el índice pero es aproximado; el segundo es exacto.
+    condiciones.push(`ubicacion && ${caja}::geography`, `ubicacion::geometry && ${caja}`);
   }
 
   const donde = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
