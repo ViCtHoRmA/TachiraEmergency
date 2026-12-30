@@ -3,11 +3,20 @@ import { env } from '../config/env.js';
 import { noAutenticado } from '../errores.js';
 
 const ALGORITMO = 'HS256';
+/** Así empiezan los secretos de `.env.example`, que son públicos. */
+const PREFIJO_DE_EJEMPLO = 'cambia_este_secreto';
 
 /** Lanza si faltan los secretos de JWT (se llama al crear la aplicación). */
 export function exigirSecretos() {
   if (!env.JWT_SECRET || !env.JWT_REFRESH_SECRET) {
     throw new Error('Faltan JWT_SECRET y JWT_REFRESH_SECRET (mínimo 32 caracteres) en el .env');
+  }
+  const secretos = [env.JWT_SECRET, env.JWT_REFRESH_SECRET];
+  const deEjemplo = secretos.some((s) => s.startsWith(PREFIJO_DE_EJEMPLO));
+  if (env.NODE_ENV === 'production' && (deEjemplo || secretos[0] === secretos[1])) {
+    throw new Error(
+      'En producción, JWT_SECRET y JWT_REFRESH_SECRET deben ser distintos y no los de .env.example',
+    );
   }
 }
 
