@@ -234,6 +234,12 @@ describe('medicamentos', () => {
       '/establecimientos/2',
     );
     expect(screen.getByText('Disponible')).toBeInTheDocument();
+
+    // Una consulta inválida no deja a la vista los resultados de la anterior.
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('al menos dos letras');
+    expect(screen.queryByRole('link', { name: 'Hospital Central' })).toBeNull();
   });
 
   it('avisa si no hay reportes o si falla la búsqueda', async () => {
