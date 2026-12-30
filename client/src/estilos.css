@@ -80,7 +80,9 @@ h2 {
 
 .navegacion {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
+  align-items: center;
   margin-right: auto;
 }
 
@@ -90,6 +92,11 @@ h2 {
   color: var(--secundario);
   font-weight: 600;
   text-decoration: none;
+}
+
+.navegacion .enlace {
+  padding: 0.4rem 0.6rem;
+  font-weight: 600;
 }
 
 .navegacion a.active {
@@ -512,6 +519,208 @@ h2 {
 .horario-hoy th,
 .horario-hoy td {
   font-weight: 700;
+}
+
+/* Formularios */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 0.75rem 0;
+}
+
+.formulario h2 {
+  margin: 0;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.campo label,
+legend {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--texto);
+  font: inherit;
+}
+
+.campo [aria-invalid='true'] {
+  border-color: var(--rojo);
+}
+
+.campo-en-linea {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+
+.campo-en-linea .error-campo {
+  grid-column: 2;
+}
+
+.campos-en-fila {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+fieldset {
+  width: 100%;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+}
+
+.casilla {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-right: 0.75rem;
+}
+
+.ayuda {
+  margin: 0;
+  color: var(--secundario);
+  font-size: 0.85rem;
+}
+
+.error-campo {
+  margin: 0;
+  color: var(--rojo);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.aviso-exito {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #15803d;
+  background: #f0fdf4;
+  font-weight: 600;
+}
+
+.boton:disabled,
+.enlace:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.enlace-peligro {
+  color: var(--rojo);
+}
+
+.desplegable {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.desplegable summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Moderación y administración */
+.panel-gestion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.panel-gestion h1,
+.panel-gestion .aviso-exito,
+.panel-gestion .aviso-vencido {
+  margin: 0;
+}
+
+.barra-gestion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.barra-gestion .buscador {
+  flex: 1 1 14rem;
+  width: auto;
+}
+
+.tarjeta-reporte {
+  cursor: default;
+}
+
+.tarjeta-reporte p {
+  margin: 0.35rem 0;
+}
+
+.cita {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--borde);
+  color: var(--secundario);
+}
+
+.tabla-desplazable {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla thead th {
+  color: var(--secundario);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.tabla tbody th {
+  font-weight: 600;
+}
+
+.fila-inactiva {
+  background: #f3f4f6;
+  color: var(--secundario);
+}
+
+.acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
 }
 
 /* Móvil: el mapa arriba y la lista debajo */

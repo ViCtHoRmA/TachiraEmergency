@@ -45,15 +45,23 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, token, signal } = {}
   return datos;
 }
 
-/** Descarga el directorio completo, página a página. La ubicación del usuario nunca se envía. */
-export async function obtenerEstablecimientos(signal) {
+/**
+ * Descarga todas las páginas de un listado de establecimientos.
+ * @param {typeof pedir} pedirCon función de petición (con o sin sesión)
+ * @param {{ consulta?: string, signal?: AbortSignal }} [opciones] `consulta` sin el «?» inicial
+ */
+export async function descargarEstablecimientos(pedirCon, { consulta = '', signal } = {}) {
   const todos = [];
   for (;;) {
-    const ruta = todos.length
-      ? `/establecimientos?desplazamiento=${todos.length}`
-      : '/establecimientos';
-    const { datos, total } = await pedir(ruta, { signal });
+    const parametros = [consulta, todos.length ? `desplazamiento=${todos.length}` : '']
+      .filter(Boolean)
+      .join('&');
+    const ruta = parametros ? `/establecimientos?${parametros}` : '/establecimientos';
+    const { datos, total } = await pedirCon(ruta, { signal });
     todos.push(...datos);
     if (datos.length === 0 || todos.length >= total) return todos;
   }
 }
+
+/** Descarga el directorio público completo. La ubicación del usuario nunca se envía. */
+export const obtenerEstablecimientos = (signal) => descargarEstablecimientos(pedir, { signal });
