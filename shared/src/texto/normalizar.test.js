@@ -7,6 +7,11 @@ describe('normalizarTexto', () => {
     expect(normalizarTexto('Niño')).toBe('nino');
   });
 
+  it('conserva los subíndices y superíndices como dígitos', () => {
+    expect(normalizarTexto('Vitamina B₁₂')).toBe('vitamina b12');
+    expect(normalizarTexto('Vitamina B₆')).toBe('vitamina b6');
+  });
+
   it('acepta valores vacíos', () => {
     expect(normalizarTexto(null)).toBe('');
     expect(normalizarTexto(undefined)).toBe('');

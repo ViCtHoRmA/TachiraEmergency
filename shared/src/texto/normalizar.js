@@ -1,12 +1,13 @@
 /**
  * Normaliza un texto para comparar sin distinguir tildes, mayúsculas ni signos:
- * «Clínica  San José» → «clinica san jose».
+ * «Clínica  San José» → «clinica san jose». Los caracteres de compatibilidad se igualan a
+ * los normales («B₁₂» → «b12»).
  * @param {unknown} texto
  * @returns {string}
  */
 export function normalizarTexto(texto) {
   return String(texto ?? '')
-    .normalize('NFD')
+    .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
