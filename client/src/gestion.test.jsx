@@ -448,6 +448,7 @@ describe('administración', () => {
     fireEvent.change(screen.getByLabelText('Longitud'), { target: { value: '-72.22' } });
     fireEvent.change(screen.getByLabelText(/Teléfonos/), { target: { value: '0276-5550000' } });
     fireEvent.click(screen.getByLabelText('Pediatría'));
+    fireEvent.change(screen.getByLabelText('Martes'), { target: { value: '08:00-12:00' } });
     fireEvent.change(screen.getByLabelText('Lunes'), { target: { value: 'mañana' } });
     fireEvent.click(screen.getByLabelText('Abre las 24 horas'));
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));

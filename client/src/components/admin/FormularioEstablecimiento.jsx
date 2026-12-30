@@ -63,7 +63,8 @@ export function FormularioEstablecimiento({ est, onGuardar, onCancelar }) {
       telefonos: separar(campos.telefonos),
       servicios: campos.servicios,
       es24h: campos.es24h,
-      horario,
+      // Un horario oculto con errores no se guarda a medias: se conserva el que había.
+      horario: campos.es24h && dias.length ? (est?.horario ?? null) : horario,
       nivelConfianza: campos.nivelConfianza,
     };
     // Al editar solo se envía lo que cambió en el formulario, para no pisar correcciones
