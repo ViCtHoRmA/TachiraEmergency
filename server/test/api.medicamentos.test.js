@@ -91,6 +91,12 @@ describe('GET /medicamentos', () => {
     expect((await buscar('paracetamol')).body.total).toBe(0);
   });
 
+  it('no devuelve nada si la consulta solo tiene signos', async () => {
+    const res = await buscar('--');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ consulta: '', total: 0, datos: [] });
+  });
+
   it('rechaza consultas de menos de dos letras', async () => {
     for (const q of ['', 'l']) {
       const res = await buscar(q);

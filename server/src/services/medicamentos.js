@@ -25,9 +25,11 @@ export async function buscarMedicamento(consulta, limite = 50) {
   }
   // Con varias palabras, todas deben coincidir con el nombre.
   const terminos = palabras(consulta);
+  // Una consulta sin letras ni números («--») no busca nada.
+  if (terminos.length === 0) return { consulta: '', total: 0, datos: [] };
   const [primero, ...resto] = terminos;
   const datos = indice
-    .buscarPorPrefijo(primero ?? '')
+    .buscarPorPrefijo(primero)
     .filter((registro) => {
       const nombre = palabras(registro.medicamento);
       return resto.every((t) => nombre.some((p) => p.startsWith(t)));
