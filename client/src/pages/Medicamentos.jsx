@@ -40,17 +40,15 @@ export function Medicamentos() {
         disponibilidad cambia rápido: llama antes de ir.
       </p>
       <form className="barra-gestion" role="search" onSubmit={buscar}>
-        <label className="solo-lectores" htmlFor="medicamento">
-          Nombre del medicamento
+        <label className="buscador">
+          <span className="solo-lectores">Nombre del medicamento</span>
+          <input
+            type="search"
+            placeholder="Nombre del medicamento"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+          />
         </label>
-        <input
-          id="medicamento"
-          type="search"
-          className="buscador"
-          placeholder="Nombre del medicamento"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-        />
         <button type="submit" className="boton boton-principal" disabled={buscando}>
           Buscar
         </button>
@@ -79,7 +77,7 @@ export function Medicamentos() {
                 </h2>
                 <p>
                   <strong>{dato.disponible ? 'Disponible' : 'No disponible'}</strong> según un
-                  reporte del {formatearFechaHora(dato.fecha)}.
+                  reporte del {formatearFechaHora(dato.fecha)}
                 </p>
               </li>
             ))}
