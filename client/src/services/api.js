@@ -45,8 +45,15 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, token, signal } = {}
   return datos;
 }
 
-/** Descarga el directorio completo. La ubicación del usuario nunca se envía. */
+/** Descarga el directorio completo, página a página. La ubicación del usuario nunca se envía. */
 export async function obtenerEstablecimientos(signal) {
-  const { datos } = await pedir('/establecimientos', { signal });
-  return datos;
+  const todos = [];
+  for (;;) {
+    const ruta = todos.length
+      ? `/establecimientos?desplazamiento=${todos.length}`
+      : '/establecimientos';
+    const { datos, total } = await pedir(ruta, { signal });
+    todos.push(...datos);
+    if (datos.length === 0 || todos.length >= total) return todos;
+  }
 }

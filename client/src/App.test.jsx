@@ -176,6 +176,23 @@ describe('pantalla principal', () => {
     expect(tarjeta).not.toHaveAttribute('aria-current');
   });
 
+  it('descarga todas las páginas del directorio', async () => {
+    fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ total: 4, datos: DATOS.slice(0, 3) }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ total: 4, datos: DATOS.slice(3) }),
+      });
+    montar();
+    await screen.findByText('4 resultados', { exact: false });
+    expect(fetch.mock.calls[1][0]).toContain('/establecimientos?desplazamiento=3');
+  });
+
   it('si la descarga falla, lo dice y permite reintentar', async () => {
     fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     montar();
