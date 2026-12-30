@@ -17,6 +17,8 @@ export function Medicamentos() {
     evento.preventDefault();
     const consulta = texto.trim();
     if (consulta.length < 2) {
+      // Los resultados de la búsqueda anterior no corresponden a esta consulta.
+      setResultado(null);
       setError('Escribe al menos dos letras.');
       return;
     }

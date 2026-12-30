@@ -234,6 +234,12 @@ describe('medicamentos', () => {
       '/establecimientos/2',
     );
     expect(screen.getByText('Disponible')).toBeInTheDocument();
+
+    // Una consulta inválida no deja a la vista los resultados de la anterior.
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('al menos dos letras');
+    expect(screen.queryByRole('link', { name: 'Hospital Central' })).toBeNull();
   });
 
   it('avisa si no hay reportes o si falla la búsqueda', async () => {
@@ -549,6 +555,16 @@ describe('administración', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Teléfono inválido');
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(await screen.findByText('2 de 2 establecimientos')).toBeInTheDocument();
+  });
+
+  it('confirma con el nombre del establecimiento aunque no se haya editado', async () => {
+    rutas['PATCH /establecimientos/2'] = () => [200, {}];
+    montar('/admin', sesionDe(ADMIN));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[1]);
+    fireEvent.change(screen.getByLabelText('Dirección'), { target: { value: 'Calle 5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Se guardó «Hospital Central»');
+    expect(llamadasA('PATCH /establecimientos/2')[0].cuerpo).toEqual({ direccion: 'Calle 5' });
   });
 
   it('aprueba solicitudes de cuenta y crea cuentas', async () => {
