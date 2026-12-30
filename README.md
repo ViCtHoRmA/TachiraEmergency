@@ -19,7 +19,7 @@ El desarrollo avanza por fases, con un PR por fase:
 | 1    | Modelo de datos, migraciones, seed, importador OSM, `calcularEstado` | Hecha     |
 | 2    | API REST, OpenAPI, pruebas con Supertest                             | Hecha     |
 | 3    | Frontend: mapa, lista, filtros, búsqueda, ficha, vista de emergencia | Hecha     |
-| 4    | Moderación, cuentas de institución, panel de administración          | Pendiente |
+| 4    | Moderación, cuentas de institución, panel de administración          | Hecha     |
 | 5    | PWA y modo sin conexión                                              | Pendiente |
 | 6    | Opcionales                                                           | Pendiente |
 
@@ -78,6 +78,19 @@ Con la API en marcha, `npm run dev -w client` abre la app en `http://localhost:5
 - **Ficha (`/establecimientos/:id`):** datos, horario semanal, estado, antigüedad de la
   verificación, llamada y «Cómo llegar».
 - **Emergencia (`/emergencia`):** urgencias, bomberos y banco de sangre más cercanos.
+
+- **Reportar un cambio:** en cada ficha, sin cuenta; el reporte queda pendiente de moderación.
+  La ficha también muestra el historial de cambios.
+- **Entrar (`/acceso`):** inicio de sesión del personal y solicitud de cuenta de institución,
+  que un administrador aprueba.
+- **Moderación (`/moderacion`):** cola de reportes en orden de llegada; se aprueba o rechaza el
+  primero, con un comentario, y una resolución se puede deshacer.
+- **Administración (`/admin`):** alta, edición, baja y reactivación de establecimientos,
+  «Marcar como verificado» y gestión de cuentas.
+
+El seed crea tres cuentas de demostración (`admin@demo.tachira.test`,
+`moderador@demo.tachira.test` e `institucion@demo.tachira.test`) con la contraseña de
+`DEMO_PASSWORD`.
 
 La búsqueda, los filtros, la distancia y el estado se calculan en el dispositivo; la ubicación
 del usuario no sale del navegador. Sin permiso de ubicación, las distancias se miden desde el

@@ -688,6 +688,7 @@ fieldset {
 
 .tabla {
   width: 100%;
+  min-width: 44rem;
   border-collapse: collapse;
   background: #fff;
   font-size: 0.9rem;
