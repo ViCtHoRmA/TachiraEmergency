@@ -49,7 +49,8 @@ export function FormularioEstablecimiento({ est, onGuardar, onCancelar }) {
     if (campos.nombre.trim().length < 2) faltas.nombre = 'Escribe el nombre.';
     if (campos.lat.trim() === '' || !(Math.abs(lat) <= 90)) faltas.lat = 'Latitud inválida.';
     if (campos.lng.trim() === '' || !(Math.abs(lng) <= 180)) faltas.lng = 'Longitud inválida.';
-    if (dias.length) faltas.dias = dias;
+    // Con 24 horas el horario no se muestra: sus errores no deben impedir guardar.
+    if (dias.length && !campos.es24h) faltas.dias = dias;
     setErrores(faltas);
     if (Object.keys(faltas).length) return;
 

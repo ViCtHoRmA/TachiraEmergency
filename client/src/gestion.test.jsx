@@ -422,6 +422,22 @@ describe('administración', () => {
     fireEvent.change(screen.getByLabelText('Longitud'), { target: { value: '-72.22' } });
     fireEvent.change(screen.getByLabelText(/Teléfonos/), { target: { value: '0276-5550000' } });
     fireEvent.click(screen.getByLabelText('Pediatría'));
+    fireEvent.change(screen.getByLabelText('Lunes'), { target: { value: 'mañana' } });
+    fireEvent.click(screen.getByLabelText('Abre las 24 horas'));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(llamadasA('POST /establecimientos')).toHaveLength(1));
+    expect(llamadasA('POST /establecimientos')[0].cuerpo).toMatchObject({
+      es24h: true,
+      horario: null,
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Nuevo establecimiento' }));
+    llamadas.length = 0;
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Farmacia Nueva' } });
+    fireEvent.change(screen.getByLabelText('Tipo'), { target: { value: 'farmacia' } });
+    fireEvent.change(screen.getByLabelText('Latitud'), { target: { value: '7.77' } });
+    fireEvent.change(screen.getByLabelText('Longitud'), { target: { value: '-72.22' } });
+    fireEvent.change(screen.getByLabelText(/Teléfonos/), { target: { value: '0276-5550000' } });
+    fireEvent.click(screen.getByLabelText('Pediatría'));
     fireEvent.change(screen.getByLabelText('Lunes'), { target: { value: '08:00-18:00' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
