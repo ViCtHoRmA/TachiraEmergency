@@ -7,10 +7,12 @@ import { env } from './env.js';
  * solo se registran el método y la ruta sin la cadena de consulta, y no se registran
  * los cuerpos de las peticiones ni las cabeceras.
  */
+export const serializadores = {
+  req: (req) => ({ id: req.id, method: req.method, ruta: String(req.url ?? '').split('?')[0] }),
+  res: (res) => ({ statusCode: res.statusCode }),
+};
+
 export const logger = pino({
   level: env.NODE_ENV === 'test' ? 'silent' : 'info',
-  serializers: {
-    req: (req) => ({ id: req.id, method: req.method, ruta: String(req.url ?? '').split('?')[0] }),
-    res: (res) => ({ statusCode: res.statusCode }),
-  },
+  serializers: serializadores,
 });
