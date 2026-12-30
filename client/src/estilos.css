@@ -330,13 +330,16 @@ h2 {
 }
 
 .tarjeta-acciones {
-  position: relative;
-
   display: flex;
   gap: 1rem;
   margin: 0.5rem 0 0;
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+/* Solo los enlaces quedan por encima del botón que cubre la tarjeta. */
+.tarjeta-acciones a {
+  position: relative;
 }
 
 .tarjeta-emergencia {
