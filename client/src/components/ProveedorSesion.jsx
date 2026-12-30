@@ -42,11 +42,16 @@ export function ProveedorSesion({ children }) {
 
   const renovar = useCallback(() => {
     // Varias peticiones que fallan a la vez comparten una sola renovación.
+    const origen = actual.current;
     renovando.current ??= pedir('/auth/refresh', {
       metodo: 'POST',
-      cuerpo: { refreshToken: actual.current?.refreshToken },
+      cuerpo: { refreshToken: origen?.refreshToken },
     })
-      .then(guardar)
+      .then((nueva) => {
+        // Si se cerró o cambió la sesión mientras tanto, la respuesta ya no se guarda.
+        if (actual.current !== origen) throw new Error('La sesión se cerró');
+        guardar(nueva);
+      })
       .finally(() => {
         renovando.current = null;
       });

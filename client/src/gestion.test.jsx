@@ -336,6 +336,28 @@ describe('moderación', () => {
     expect(JSON.parse(localStorage.getItem('tachira.sesion')).accessToken).toBe('acceso-2');
   });
 
+  it('no restaura la sesión si se cierra durante la renovación', async () => {
+    let responderRenovacion;
+    rutas['GET /reportes?estado=pendiente'] = () => [401, { error: { mensaje: 'Token vencido' } }];
+    montar('/moderacion', sesionDe(ADMIN));
+    fetch.mockImplementation((url, opciones) =>
+      url.endsWith('/auth/refresh')
+        ? new Promise((resolver) => (responderRenovacion = resolver))
+        : responder(url, opciones),
+    );
+    await waitFor(() => expect(responderRenovacion).toBeDefined());
+    fireEvent.click(screen.getByRole('button', { name: 'Salir' }));
+    responderRenovacion({
+      ok: true,
+      status: 200,
+      json: async () => ({ usuario: ADMIN, accessToken: 'acceso-2', refreshToken: 'refresco-2' }),
+    });
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(localStorage.getItem('tachira.sesion')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Moderación' })).not.toBeInTheDocument();
+  });
+
   it('si la sesión ya no es válida, vuelve a la pantalla de acceso', async () => {
     rutas['GET /reportes?estado=pendiente'] = () => [401, { error: { mensaje: 'Token vencido' } }];
     rutas['POST /auth/refresh'] = () => [401, { error: { mensaje: 'Sesión vencida' } }];
