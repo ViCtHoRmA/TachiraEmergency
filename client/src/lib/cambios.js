@@ -67,6 +67,8 @@ export function formatearValor(campo, valor) {
       return valor.length ? valor.map((s) => ETIQUETAS_SERVICIO[s] ?? s).join(', ') : 'Ninguno';
     case 'telefonos':
       return valor.length ? valor.join(', ') : 'Ninguno';
+    case 'ubicacion':
+      return `${valor.lat}, ${valor.lng}`;
     default:
       return String(valor);
   }

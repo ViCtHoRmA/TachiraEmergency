@@ -180,6 +180,14 @@ describe('reportar un cambio', () => {
             origen: { fuente: 'comunidad', reporteId: 7 },
             fecha: HOY,
           },
+          {
+            id: 2,
+            campo: 'ubicacion',
+            valorAnterior: { lat: 7.768, lng: -72.225 },
+            valorNuevo: { lat: 7.77, lng: -72.22 },
+            origen: { fuente: 'campo' },
+            fecha: HOY,
+          },
         ],
       },
     ];
@@ -192,6 +200,7 @@ describe('reportar un cambio', () => {
     const fila = (await screen.findByText('0276-1111111')).closest('tr');
     expect(fila).toHaveTextContent('Teléfonos');
     expect(fila).toHaveTextContent('reporte n.º 7');
+    expect(screen.getByText('7.77, -72.22')).toBeInTheDocument();
   });
 });
 
