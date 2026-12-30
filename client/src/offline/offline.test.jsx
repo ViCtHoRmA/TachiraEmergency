@@ -107,6 +107,21 @@ describe('modo sin conexión', () => {
     expect(screen.getByText(/1 resultado,/)).toBeInTheDocument();
   });
 
+  it('un reintento fallido no borra lo que hay en pantalla aunque no haya copia', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    const fetchSimulado = vi.fn(() => respuesta([EST]));
+    vi.stubGlobal('fetch', fetchSimulado);
+    montar();
+    await screen.findByText(/Última sincronización:/);
+    fetchSimulado.mockImplementation(sinRed);
+    fireEvent(window, new Event('offline'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
+    await waitFor(() => expect(fetchSimulado).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByText(/1 resultado,/)).toBeInTheDocument();
+    expect(screen.getByText(/Sin conexión\./)).toBeInTheDocument();
+  });
+
   it('sin red y sin copia muestra el error', async () => {
     vi.stubGlobal('fetch', vi.fn(sinRed));
     montar();

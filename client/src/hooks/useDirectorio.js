@@ -44,17 +44,23 @@ export function useDirectorio() {
         if (causa?.name === 'AbortError') return;
         const copia = await leerDirectorio();
         if (!vigente) return;
-        if (copia) {
-          setDatos({
+        setDatos((previo) => {
+          // Lo que ya está en pantalla se conserva si es igual de reciente o más que la copia
+          // (o si no hay copia porque el navegador no dejó guardarla).
+          if (
+            previo.estado === 'listo' &&
+            (!copia || previo.sincronizadoEn >= copia.sincronizadoEn)
+          )
+            return { ...previo, error: causa.message, origen: 'guardado' };
+          if (!copia) return { ...INICIAL, estado: 'error', error: causa.message };
+          return {
             indice: new IndiceDirectorio(copia.establecimientos),
             estado: 'listo',
             error: causa.message,
             origen: 'guardado',
             sincronizadoEn: copia.sincronizadoEn,
-          });
-        } else {
-          setDatos({ ...INICIAL, estado: 'error', error: causa.message });
-        }
+          };
+        });
       });
 
     return () => {
