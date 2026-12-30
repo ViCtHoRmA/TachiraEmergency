@@ -263,6 +263,17 @@ describe('ficha', () => {
     DATOS[0].horario = null;
   });
 
+  it('un turno nocturno aparece también en el día siguiente', async () => {
+    DATOS[0].horario = { sab: [{ abre: '22:00', cierra: '06:00' }] };
+    montar('/establecimientos/1');
+    await screen.findByRole('heading', { level: 1, name: 'Farmacia Lejana' });
+    const fila = (dia) => screen.getByRole('rowheader', { name: dia }).closest('tr');
+    expect(fila(/Sábado/)).toHaveTextContent('22:00 a 06:00 del día siguiente');
+    expect(fila(/Domingo/)).toHaveTextContent('hasta las 06:00');
+    expect(fila(/Lunes/)).toHaveTextContent('Cerrado');
+    DATOS[0].horario = null;
+  });
+
   it('avisa si el establecimiento no existe', async () => {
     montar('/establecimientos/999');
     expect(await screen.findByRole('alert')).toHaveTextContent(

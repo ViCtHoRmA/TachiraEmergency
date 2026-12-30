@@ -3,6 +3,19 @@ import { DIAS_SEMANA, ETIQUETAS_DIA, momentoLocal, tieneHorario } from '@tachira
 // La semana se muestra de lunes a domingo.
 const ORDEN = [1, 2, 3, 4, 5, 6, 0];
 
+/** Tramos del día: los que vienen de la noche anterior y los propios. */
+function tramosDelDia(horario, indice) {
+  const anterior = horario[DIAS_SEMANA[(indice + 6) % 7]] ?? [];
+  const propios = horario[DIAS_SEMANA[indice]] ?? [];
+  return [
+    ...anterior.filter((i) => i.cierra < i.abre).map((i) => `hasta las ${i.cierra}`),
+    ...propios.map((i) => {
+      if (i.abre === i.cierra) return 'Todo el día';
+      return `${i.abre} a ${i.cierra}${i.cierra < i.abre ? ' del día siguiente' : ''}`;
+    }),
+  ];
+}
+
 /**
  * Horario semanal de un establecimiento (F1.9), con el día de hoy resaltado.
  * @param {{ est: object, ahora: Date }} props
@@ -16,18 +29,14 @@ export function HorarioSemanal({ est, ahora }) {
       <tbody>
         {ORDEN.map((indice) => {
           const dia = DIAS_SEMANA[indice];
-          const intervalos = est.horario[dia] ?? [];
+          const tramos = tramosDelDia(est.horario, indice);
           return (
             <tr key={dia} className={indice === hoy ? 'horario-hoy' : undefined}>
               <th scope="row">
                 {ETIQUETAS_DIA[dia]}
                 {indice === hoy && <span className="solo-lectores"> (hoy)</span>}
               </th>
-              <td>
-                {intervalos.length === 0
-                  ? 'Cerrado'
-                  : intervalos.map((i) => `${i.abre} a ${i.cierra}`).join(' y ')}
-              </td>
+              <td>{tramos.length === 0 ? 'Cerrado' : tramos.join(' y ')}</td>
             </tr>
           );
         })}
