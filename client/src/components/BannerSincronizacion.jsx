@@ -23,7 +23,7 @@ export function BannerSincronizacion({ directorio }) {
   }
   return (
     <p className="banner-sincronizacion">
-      Directorio actualizado el {fecha}. Queda guardado para usarlo sin conexión.
+      Última sincronización: {fecha} · Guardado para usarlo sin conexión
     </p>
   );
 }

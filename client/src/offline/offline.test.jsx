@@ -67,7 +67,7 @@ describe('modo sin conexión', () => {
       vi.fn(() => respuesta([EST])),
     );
     montar();
-    expect(await screen.findByText(/Directorio actualizado el/)).toBeInTheDocument();
+    expect(await screen.findByText(/Última sincronización:/)).toBeInTheDocument();
     expect((await leerDirectorio()).establecimientos).toEqual([EST]);
   });
 
@@ -116,7 +116,7 @@ describe('modo sin conexión', () => {
 
     fetchSimulado.mockImplementation(() => respuesta([EST, FARMACIA]));
     fireEvent(window, new Event('online'));
-    expect(await screen.findByText(/Directorio actualizado el/)).toBeInTheDocument();
+    expect(await screen.findByText(/Última sincronización:/)).toBeInTheDocument();
     expect(screen.getByText(/2 resultados/)).toBeInTheDocument();
     expect(screen.queryByText(/Sin conexión\./)).not.toBeInTheDocument();
     expect((await leerDirectorio()).establecimientos).toHaveLength(2);
