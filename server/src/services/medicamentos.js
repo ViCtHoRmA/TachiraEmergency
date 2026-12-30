@@ -10,7 +10,15 @@ import * as repo from '../repositories/reportes.js';
  * @param {number} [limite]
  */
 export async function buscarMedicamento(consulta, limite = 50) {
-  const registros = await repo.disponibilidadAprobada();
+  // Llegan del más reciente al más antiguo: de cada establecimiento y medicamento queda el
+  // primero. «Losartán» y «losartan» son el mismo medicamento.
+  const vistos = new Set();
+  const registros = (await repo.disponibilidadAprobada()).filter((registro) => {
+    const clave = `${registro.establecimientoId}|${palabras(registro.medicamento).join(' ')}`;
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  });
   const indice = new Trie();
   for (const registro of registros) {
     for (const palabra of palabras(registro.medicamento)) indice.insertar(palabra, registro);

@@ -10,18 +10,20 @@ let usuarios;
 
 const buscar = (q) => request(app).get(`${API}/medicamentos`).query({ q });
 
+const moderar = (id, accion) =>
+  request(app)
+    .post(`${API}/reportes/${id}/${accion}`)
+    .set('Authorization', usuarios.moderador.bearer)
+    .send({});
+
 async function reportar(establecimientoId, medicamento, disponible, accion = 'aprobar') {
   const { body } = await request(app).post(`${API}/reportes`).send({
     establecimientoId,
     tipo: 'disponibilidad_medicamento',
     datos: { medicamento, disponible },
   });
-  if (accion) {
-    await request(app)
-      .post(`${API}/reportes/${body.id}/${accion}`)
-      .set('Authorization', usuarios.moderador.bearer)
-      .send({});
-  }
+  if (accion) await moderar(body.id, accion);
+  return body.id;
 }
 
 beforeAll(async () => {
@@ -32,6 +34,13 @@ beforeAll(async () => {
   await reportar(est.vencida.id, 'losartan potásico', false);
   await reportar(est.hospital.id, 'Insulina', true);
   await reportar(est.hospital.id, 'Insulina', false); // el más reciente manda
+  // Con y sin tilde es el mismo medicamento: queda el reporte más reciente.
+  await reportar(est.clinica.id, 'Amoxicilína', true);
+  await reportar(est.clinica.id, 'amoxicilina', false);
+  // Aprobar tarde un reporte viejo no lo vuelve el más reciente.
+  const viejo = await reportar(est.farmacia.id, 'Metformina', true, null);
+  await reportar(est.farmacia.id, 'Metformina', false);
+  await moderar(viejo, 'aprobar');
   await reportar(est.clinica.id, 'Losartán', true, 'rechazar');
   await reportar(est.lejana.id, 'Losartán', true, null); // pendiente
 });
@@ -60,6 +69,18 @@ describe('GET /medicamentos', () => {
 
   it('usa solo el último reporte aprobado de cada establecimiento', async () => {
     const res = await buscar('insu');
+    expect(res.body.datos).toHaveLength(1);
+    expect(res.body.datos[0].disponible).toBe(false);
+  });
+
+  it('trata las variantes con y sin tilde como un mismo medicamento', async () => {
+    const res = await buscar('amoxi');
+    expect(res.body.datos).toHaveLength(1);
+    expect(res.body.datos[0]).toMatchObject({ medicamento: 'amoxicilina', disponible: false });
+  });
+
+  it('ordena por la fecha del reporte, no por la de la moderación', async () => {
+    const res = await buscar('metformina');
     expect(res.body.datos).toHaveLength(1);
     expect(res.body.datos[0].disponible).toBe(false);
   });
