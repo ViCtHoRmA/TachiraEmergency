@@ -56,7 +56,8 @@ export default defineConfig({
     proxy: { '/api': 'http://localhost:3000' },
   },
   // `npm run preview` sirve la compilación (con service worker) contra el mismo backend.
-  preview: { proxy: { '/api': 'http://localhost:3000' } },
+  // Usa el puerto de desarrollo porque es el origen que la API admite por CORS.
+  preview: { port: 5173, proxy: { '/api': 'http://localhost:3000' } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/setupTests.js'],
