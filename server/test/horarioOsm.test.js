@@ -53,6 +53,12 @@ describe('interpretarHorarioOsm', () => {
     expect(Object.keys(r.horario)).toHaveLength(6);
   });
 
+  it('acepta una noche que termina en un día fijado por una regla anterior', () => {
+    const r = interpretarHorarioOsm('Mo-Fr 08:00-18:00; Su 22:00-03:00; Sa 20:00-24:00');
+    expect(r.horario.dom).toEqual([i('22:00', '03:00')]);
+    expect(r.horario.sab).toEqual([i('20:00', '00:00')]);
+  });
+
   it('convierte 24:00 en medianoche', () => {
     expect(interpretarHorarioOsm('Mo 18:00-24:00').horario.lun).toEqual([i('18:00', '00:00')]);
   });
@@ -66,6 +72,8 @@ describe('interpretarHorarioOsm', () => {
     'Jan-Mar 08:00-12:00',
     'Mo-Fr 08:00+',
     'Su off',
+    'Mo-Su 20:00-02:00; Su off',
+    'Fr 22:00-04:00; Sa 10:00-14:00',
     '"con cita previa"',
   ])('devuelve null ante lo que no entiende: %s', (texto) => {
     expect(interpretarHorarioOsm(texto)).toBeNull();

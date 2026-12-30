@@ -42,6 +42,8 @@ function interpretarIntervalos(texto) {
   return intervalos;
 }
 
+const cruzaMedianoche = ({ abre, cierra }) => cierra !== '00:00' && cierra <= abre;
+
 const esTodoElDia = (intervalos) =>
   intervalos?.length === 1 && intervalos[0].abre === '00:00' && intervalos[0].cierra === '00:00';
 
@@ -63,6 +65,9 @@ export function interpretarHorarioOsm(texto) {
 
   /** @type {(object[] | undefined)[]} */
   const porDia = Array(7).fill(undefined);
+  /** Número de la regla que fijó cada día. */
+  const reglaDelDia = Array(7).fill(-1);
+  let numero = 0;
 
   for (const regla of limpio
     .split(';')
@@ -82,7 +87,18 @@ export function interpretarHorarioOsm(texto) {
     const intervalos = /^(off|closed)$/.test(resto) ? [] : interpretarIntervalos(resto);
     if (!intervalos) return null;
     // Como en OSM, una regla posterior reemplaza a las anteriores para los mismos días.
-    for (const d of dias) porDia[d] = intervalos;
+    for (const d of dias) {
+      porDia[d] = intervalos;
+      reglaDelDia[d] = numero;
+    }
+    numero += 1;
+  }
+
+  // En OSM, una regla posterior también anula la madrugada que viene de la noche anterior.
+  // El horario estructurado no puede expresarlo, así que el caso se descarta.
+  for (let d = 0; d < 7; d += 1) {
+    const siguiente = (d + 1) % 7;
+    if (porDia[d]?.some(cruzaMedianoche) && reglaDelDia[siguiente] > reglaDelDia[d]) return null;
   }
 
   if (porDia.every((i) => i === undefined || i.length === 0)) return null;
