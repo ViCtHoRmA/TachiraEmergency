@@ -254,7 +254,7 @@ describe('documentación', () => {
 
   it('documenta todas las rutas de la API, y solo esas', () => {
     // Express 5 no expone el prefijo de un sub-router: cada uno se recorre con el suyo.
-    const prefijos = ['/auth', '/establecimientos', '/reportes', '/usuarios'];
+    const prefijos = ['/auth', '/establecimientos', '/medicamentos', '/reportes', '/usuarios'];
     const reales = [];
     const anotar = (capas, prefijo) => {
       for (const { route } of capas) {

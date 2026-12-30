@@ -88,3 +88,27 @@ export async function reabrir(id, db = obtenerPool()) {
   );
   return obtenerPorId(id, db);
 }
+
+/**
+ * Último reporte aprobado de disponibilidad por establecimiento activo y medicamento (F1.7),
+ * del más reciente al más antiguo.
+ * @returns {Promise<{ establecimientoId: number, establecimientoNombre: string,
+ *   medicamento: string, disponible: boolean, fecha: Date }[]>}
+ */
+export async function disponibilidadAprobada(db = obtenerPool()) {
+  const { rows } = await db.query(
+    `SELECT DISTINCT ON (r.establecimiento_id, lower(r.datos_propuestos->>'medicamento'))
+       r.establecimiento_id, e.nombre, r.datos_propuestos->>'medicamento' AS medicamento,
+       (r.datos_propuestos->>'disponible')::boolean AS disponible, r.resuelto_en
+     FROM reportes r JOIN establecimientos e ON e.id = r.establecimiento_id
+     WHERE r.tipo = 'disponibilidad_medicamento' AND r.estado = 'aprobado' AND e.activo
+     ORDER BY r.establecimiento_id, lower(r.datos_propuestos->>'medicamento'), r.resuelto_en DESC`,
+  );
+  return rows.map((f) => ({
+    establecimientoId: f.establecimiento_id,
+    establecimientoNombre: f.nombre,
+    medicamento: f.medicamento,
+    disponible: f.disponible,
+    fecha: f.resuelto_en,
+  }));
+}

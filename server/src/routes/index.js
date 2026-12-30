@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { limitador, LIMITES } from '../middlewares/limites.js';
 import { rutasAuth } from './auth.js';
 import { rutasEstablecimientos } from './establecimientos.js';
+import { rutasMedicamentos } from './medicamentos.js';
 import { rutasReportes } from './reportes.js';
 import { rutasUsuarios } from './usuarios.js';
 
@@ -32,6 +33,7 @@ export function crearRutas(limites = {}) {
   });
   rutas.use('/auth', rutasAuth(limitadores));
   rutas.use('/establecimientos', rutasEstablecimientos());
+  rutas.use('/medicamentos', rutasMedicamentos());
   rutas.use('/reportes', rutasReportes(limitadores));
   rutas.use('/usuarios', rutasUsuarios());
   return rutas;
