@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
+import { BannerSincronizacion } from './components/BannerSincronizacion.jsx';
 import { Cabecera } from './components/Cabecera.jsx';
 import { ContextoApp } from './contexto.js';
 import { useAhora } from './hooks/useAhora.js';
@@ -36,6 +37,7 @@ export function App() {
       <ContextoApp.Provider value={valor}>
         <div className="app">
           <Cabecera />
+          <BannerSincronizacion directorio={directorio} />
           <Routes>
             <Route path="/" element={<Inicio />} />
             <Route path="/establecimientos/:id" element={<Ficha />} />

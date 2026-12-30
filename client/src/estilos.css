@@ -521,6 +521,33 @@ h2 {
   font-weight: 700;
 }
 
+/* Última sincronización y aviso de datos guardados */
+.banner-sincronizacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.3rem 1rem;
+  border-bottom: 1px solid var(--borde);
+  background: #fff;
+  color: var(--secundario);
+  font-size: 0.8rem;
+}
+
+.banner-sincronizacion p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.banner-sin-conexion {
+  padding: 0.5rem 1rem;
+  border-bottom-color: #f59e0b;
+  background: #fffbeb;
+  color: var(--texto);
+  font-size: 0.9rem;
+}
+
 /* Formularios */
 .formulario {
   display: flex;
