@@ -6,9 +6,12 @@ import {
   ETIQUETAS_TIPO,
   formatearDistancia,
 } from '@tachira/shared';
+import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { EstadoCarga } from '../components/EstadoCarga.jsx';
 import { EtiquetaEstado } from '../components/EtiquetaEstado.jsx';
+import { FormularioReporte } from '../components/FormularioReporte.jsx';
+import { Historial } from '../components/Historial.jsx';
 import { HorarioSemanal } from '../components/HorarioSemanal.jsx';
 import { useApp } from '../contexto.js';
 import { enlacesComoLlegar, enlaceTelefono, estiloDeTipo } from '../lib/tipos.js';
@@ -23,6 +26,8 @@ export function Ficha() {
   const { id } = useParams();
   const { search } = useLocation();
   const { directorio, ubicacion, ahora } = useApp();
+  // El historial se pide solo cuando se abre.
+  const [verHistorial, setVerHistorial] = useState(false);
   const volver = (
     <Link className="volver" to={`/${search}`}>
       ← Volver al directorio
@@ -134,6 +139,23 @@ export function Ficha() {
         <dt>Fuente</dt>
         <dd>{ETIQUETAS_FUENTE[est.fuente] ?? est.fuente}</dd>
       </dl>
+
+      {/* La clave reinicia los paneles al pasar de una ficha a otra. */}
+      <details className="desplegable" key={`reporte-${est.id}`}>
+        <summary>Reportar un cambio</summary>
+        <p className="secundario">
+          No necesitas cuenta. Un moderador revisará el reporte antes de cambiar la ficha.
+        </p>
+        <FormularioReporte est={est} />
+      </details>
+      <details
+        className="desplegable"
+        key={`historial-${est.id}`}
+        onToggle={(e) => setVerHistorial(e.currentTarget.open)}
+      >
+        <summary>Historial de cambios</summary>
+        {verHistorial && <Historial establecimientoId={est.id} />}
+      </details>
     </main>
   );
 }

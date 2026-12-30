@@ -5,9 +5,15 @@ import { ContextoApp } from './contexto.js';
 import { useAhora } from './hooks/useAhora.js';
 import { useDirectorio } from './hooks/useDirectorio.js';
 import { useUbicacion } from './hooks/useUbicacion.js';
+import { ProveedorSesion } from './components/ProveedorSesion.jsx';
+import { RutaProtegida } from './components/RutaProtegida.jsx';
+import { Acceso } from './pages/Acceso.jsx';
+import { Admin } from './pages/Admin.jsx';
 import { Emergencia } from './pages/Emergencia.jsx';
 import { Ficha } from './pages/Ficha.jsx';
 import { Inicio } from './pages/Inicio.jsx';
+import { MiCuenta } from './pages/MiCuenta.jsx';
+import { Moderacion } from './pages/Moderacion.jsx';
 
 function NoEncontrada() {
   return (
@@ -26,16 +32,43 @@ export function App() {
   const valor = useMemo(() => ({ directorio, ubicacion, ahora }), [directorio, ubicacion, ahora]);
 
   return (
-    <ContextoApp.Provider value={valor}>
-      <div className="app">
-        <Cabecera />
-        <Routes>
-          <Route path="/" element={<Inicio />} />
-          <Route path="/establecimientos/:id" element={<Ficha />} />
-          <Route path="/emergencia" element={<Emergencia />} />
-          <Route path="*" element={<NoEncontrada />} />
-        </Routes>
-      </div>
-    </ContextoApp.Provider>
+    <ProveedorSesion>
+      <ContextoApp.Provider value={valor}>
+        <div className="app">
+          <Cabecera />
+          <Routes>
+            <Route path="/" element={<Inicio />} />
+            <Route path="/establecimientos/:id" element={<Ficha />} />
+            <Route path="/emergencia" element={<Emergencia />} />
+            <Route path="/acceso" element={<Acceso />} />
+            <Route
+              path="/cuenta"
+              element={
+                <RutaProtegida roles={['institucion', 'moderador', 'admin']}>
+                  <MiCuenta />
+                </RutaProtegida>
+              }
+            />
+            <Route
+              path="/moderacion"
+              element={
+                <RutaProtegida roles={['moderador', 'admin']}>
+                  <Moderacion />
+                </RutaProtegida>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <RutaProtegida roles={['admin']}>
+                  <Admin />
+                </RutaProtegida>
+              }
+            />
+            <Route path="*" element={<NoEncontrada />} />
+          </Routes>
+        </div>
+      </ContextoApp.Provider>
+    </ProveedorSesion>
   );
 }
